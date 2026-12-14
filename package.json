@@ -1,0 +1,48 @@
+{
+  "name": "cyin",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Post-quantum security infrastructure for Robinhood Chain — static site, ML-DSA-44 in the browser, Solidity registry and vault.",
+  "homepage": "https://github.com/CyinQuantum/cyin#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CyinQuantum/cyin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CyinQuantum/cyin/issues"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node scripts/serve.mjs",
+    "dev": "node build.mjs && node scripts/serve.mjs",
+    "export": "node build.mjs --no-privy && node scripts/export.mjs",
+    "contracts": "node contracts/compile.mjs",
+    "test:contracts": "node contracts/test/protocol.test.mjs",
+    "test:adversarial": "node contracts/test/adversarial.test.mjs",
+    "test:bond": "node contracts/test/bond.test.mjs",
+    "chain": "node scripts/dev-chain.mjs",
+    "test:mldsa": "node contracts/test/mldsa.test.mjs",
+    "check": "node scripts/check-site.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
+    "test:smoke": "node scripts/e2e/smoke.cjs",
+    "test": "npm run test:contracts && npm run test:adversarial && npm run test:bond"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "@noble/post-quantum": "^0.8.0",
+    "@privy-io/react-auth": "^3.53.0",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "solc": "^0.8.39",
+    "viem": "^2.58.10"
+  },
+  "overrides": {
+    "tmp": "^0.2.7",
+    "viem": "$viem"
+  }
+}

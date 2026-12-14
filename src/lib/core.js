@@ -1,0 +1,443 @@
+/* Veriq core: ML-DSA-44 keys and signatures, identity commitments, ABI encoding and the
+   Robinhood Chain contracts (registry, vault, verifier). Bundled by build.mjs with esbuild
+   into dist/js/veriq-core.js, which sets window.Veriq. Pages that sign or verify load it. */
+import { ml_dsa44 } from "@noble/post-quantum/ml-dsa.js";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { keccak_256 } from "@noble/hashes/sha3.js";
+import DEPLOYMENTS from "./deployments.gen.json";
+
+const enc = new TextEncoder();
+export const utf8 = (s) => enc.encode(s);
+export const toHex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+export function fromHex(hex) {
+  const s = String(hex).replace(/^0x/, "");
+  if (s.length % 2 || /[^0-9a-f]/i.test(s)) throw new Error("Invalid hex data.");
+  const out = new Uint8Array(s.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = Number.parseInt(s.slice(2 * i, 2 * i + 2), 16);
+  return out;
+}
+export const concat = (...parts) => {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) out.set(p, (o += p.length) - p.length);
+  return out;
+};
+export const keccak = (bytes) => keccak_256(typeof bytes === "string" ? utf8(bytes) : bytes);
+export const randomSeed = () => crypto.getRandomValues(new Uint8Array(32));
+
+/* ---------- ML-DSA-44 ---------- */
+export const SCHEME = "ML-DSA-44";
+export const PUBLIC_KEY_BYTES = 1312;
+export const SIGNATURE_BYTES = 2420;
+export const pq = {
+  keygen: (seed) => ml_dsa44.keygen(seed),
+  sign: (message, secretKey) => ml_dsa44.sign(message, secretKey),
+  verify: (signature, message, publicKey) => {
+    try {
+      return signature.length === SIGNATURE_BYTES && publicKey.length === PUBLIC_KEY_BYTES && ml_dsa44.verify(signature, message, publicKey);
+    } catch {
+      return false;
+    }
+  },
+};
+
+/* ---------- Identity ----------
+   identity = SHA-256("veriq:v1:ml-dsa-44:" ‖ public key), written as the prefix plus 64 hex digits. */
+export const PREFIX = "veriq:v1:ml-dsa-44:";
+export const IDENTITY_RE = /^veriq:v1:ml-dsa-44:[a-f0-9]{64}$/;
+export const commitment = (publicKey) => sha256(concat(utf8(PREFIX), publicKey));
+export const identityAddress = (publicKey) => PREFIX + toHex(commitment(publicKey));
+export const identityId = (address) => "0x" + String(address).slice(PREFIX.length);
+export const identityFromId = (id) => PREFIX + String(id).replace(/^0x/, "").toLowerCase();
+
+/* ---------- ABI ---------- */
+const WORD = 32;
+const pad = (bytes, left = true) => {
+  const out = new Uint8Array(Math.ceil(bytes.length / WORD) * WORD || WORD);
+  out.set(bytes, left ? out.length - bytes.length : 0);
+  return out;
+};
+const UINT_LIMIT = 1n << 256n;
+function uintWord(v) {
+  let n = BigInt(v);
+  if (n < 0n) throw new Error("Negative integer.");
+  if (n >= UINT_LIMIT) throw new Error("Integer does not fit in 256 bits.");
+  const out = new Uint8Array(WORD);
+  for (let i = WORD - 1; i >= 0 && n; i--, n >>= 8n) out[i] = Number(n & 0xffn);
+  return out;
+}
+function staticWord(type, v) {
+  if (type === "address") {
+    // Exactly 20 bytes: a short or long value would otherwise be padded into a different address.
+    if (!/^0x[0-9a-f]{40}$/i.test(String(v))) throw new Error("An address needs 0x and 40 hexadecimal characters.");
+    return pad(fromHex(String(v).toLowerCase()));
+  }
+  if (type === "bytes32") {
+    const b = typeof v === "string" ? fromHex(v) : v;
+    if (b.length !== 32) throw new Error("bytes32 needs 32 bytes.");
+    return b;
+  }
+  if (type === "bool") return uintWord(v ? 1 : 0);
+  if (/^uint\d*$/.test(type)) return uintWord(v);
+  throw new Error(`Unsupported ABI type ${type}`);
+}
+const isDynamic = (t) => t === "bytes" || t === "string" || t.endsWith("[]");
+export function encode(types, values) {
+  const heads = [];
+  const tails = [];
+  let tailSize = 0;
+  const headSize = types.length * WORD;
+  types.forEach((t, i) => {
+    if (!isDynamic(t)) return heads.push(staticWord(t, values[i]));
+    heads.push(uintWord(headSize + tailSize));
+    let tail;
+    if (t === "bytes" || t === "string") {
+      const b = t === "string" ? utf8(values[i]) : values[i] instanceof Uint8Array ? values[i] : fromHex(values[i]);
+      tail = concat(uintWord(b.length), b.length ? pad(b, false) : new Uint8Array());
+    } else {
+      const inner = t.slice(0, -2);
+      tail = concat(uintWord(values[i].length), ...values[i].map((v) => staticWord(inner, v)));
+    }
+    tails.push(tail);
+    tailSize += tail.length;
+  });
+  return concat(...heads, ...tails);
+}
+const readUint = (b, o) => BigInt("0x" + (toHex(b.subarray(o, o + WORD)) || "0"));
+// Decodes return data. Types: address, bool, uintN, bytes32, bytes, address[], bytes32[] and
+// "tuple(t1,t2,…)[]" for arrays of static structs.
+export function decode(types, data) {
+  const b = typeof data === "string" ? fromHex(data) : data;
+  let o = 0;
+  const one = (t, at) => {
+    if (t === "address") return "0x" + toHex(b.subarray(at + 12, at + WORD));
+    if (t === "bool") return readUint(b, at) !== 0n;
+    if (t === "bytes32") return "0x" + toHex(b.subarray(at, at + WORD));
+    if (/^uint\d*$/.test(t)) return readUint(b, at);
+    throw new Error(`Unsupported ABI type ${t}`);
+  };
+  return types.map((t) => {
+    const at = o;
+    o += WORD;
+    if (!isDynamic(t)) return one(t, at);
+    const start = Number(readUint(b, at));
+    const len = Number(readUint(b, start));
+    if (t === "bytes") return b.slice(start + WORD, start + WORD + len);
+    const inner = t.slice(0, -2);
+    const tuple = inner.match(/^tuple\((.*)\)$/);
+    const fields = tuple ? tuple[1].split(",") : [inner];
+    return Array.from({ length: len }, (_, i) => {
+      const base = start + WORD + i * fields.length * WORD;
+      const vals = fields.map((f, j) => one(f, base + j * WORD));
+      return tuple ? vals : vals[0];
+    });
+  });
+}
+export const selector = (signature) => keccak(signature).subarray(0, 4);
+export const calldata = (signature, types = [], values = []) => "0x" + toHex(concat(selector(signature), encode(types, values)));
+export const topic = (eventSignature) => "0x" + toHex(keccak(eventSignature));
+
+/* ---------- Contracts ---------- */
+export const deployments = DEPLOYMENTS;
+const typehash = (s) => keccak(s);
+const T = {
+  binding: "Veriq.Binding(uint256 chainId,address registry,address wallet,bytes32 identity,uint256 nonce)",
+  unbind: "Veriq.Unbind(uint256 chainId,address registry,address wallet,bytes32 identity,bytes32 next,uint256 nonce,uint64 expiresAt)",
+  proof: "Veriq.Proof(uint256 chainId,address registry,address wallet,bytes32 identity,uint256 nonce,uint64 issuedAt,uint64 expiresAt)",
+  transfer:
+    "Veriq.Transfer(uint256 chainId,address registry,address wallet,bytes32 identity,address asset,address to,uint256 amount,uint256 nonce,uint64 expiresAt)",
+  withdraw:
+    "Veriq.Withdraw(uint256 chainId,address vault,bytes32 identity,address asset,address to,uint256 amount,uint256 nonce,uint64 expiresAt)",
+  release: "Veriq.Release(uint256 chainId,address bond,bytes32 identity,uint256 id,address to,uint64 expiresAt)",
+};
+const typed = (kind, types, values) => keccak(encode(["bytes32", ...types], [typehash(T[kind]), ...values]));
+// The 32-byte digests the ML-DSA-44 key signs. They mirror the contracts' *Digest() functions exactly.
+export const digests = {
+  types: T,
+  // nonce = registry.nonces(wallet) when the binding is submitted; binding consumes it.
+  binding: ({ chainId, registry, wallet, identity, nonce }) =>
+    typed("binding", ["uint256", "address", "address", "bytes32", "uint256"], [chainId, registry, wallet, identity, nonce]),
+  // Signed by the CURRENT key: next = the replacing identity (rotate), or 32 zero bytes (revoke).
+  unbind: ({ chainId, registry, wallet, identity, next, nonce, expiresAt }) =>
+    typed("unbind", ["uint256", "address", "address", "bytes32", "bytes32", "uint256", "uint64"], [chainId, registry, wallet, identity, next, nonce, expiresAt]),
+  proof: ({ chainId, registry, wallet, identity, nonce, issuedAt, expiresAt }) =>
+    typed("proof", ["uint256", "address", "address", "bytes32", "uint256", "uint64", "uint64"], [chainId, registry, wallet, identity, nonce, issuedAt, expiresAt]),
+  transfer: ({ chainId, registry, wallet, identity, asset, to, amount, nonce, expiresAt }) =>
+    typed(
+      "transfer",
+      ["uint256", "address", "address", "bytes32", "address", "address", "uint256", "uint256", "uint64"],
+      [chainId, registry, wallet, identity, asset, to, amount, nonce, expiresAt],
+    ),
+  withdraw: ({ chainId, vault, identity, asset, to, amount, nonce, expiresAt }) =>
+    typed("withdraw", ["uint256", "address", "bytes32", "address", "address", "uint256", "uint256", "uint64"], [chainId, vault, identity, asset, to, amount, nonce, expiresAt]),
+  release: ({ chainId, bond, identity, id, to, expiresAt }) =>
+    typed("release", ["uint256", "address", "bytes32", "uint256", "address", "uint64"], [chainId, bond, identity, id, to, expiresAt]),
+};
+
+export const EVENTS = {
+  IdentityRegistered: "IdentityRegistered(address,bytes32,bytes32)",
+  IdentityRevoked: "IdentityRevoked(address,bytes32)",
+  ProofPublished: "ProofPublished(address,bytes32,uint256,bytes32,bytes)",
+  TransferAttested: "TransferAttested(address,address,address,uint256,uint256,bytes32,bytes)",
+  Deposited: "Deposited(bytes32,address,address,uint256)",
+  Withdrawn: "Withdrawn(bytes32,address,address,uint256,uint256,bytes32)",
+  Bonded: "Bonded(bytes32,uint256,address,uint256,uint64)",
+  Released: "Released(bytes32,uint256,address,uint256,bytes32)",
+};
+
+// Reads go through window.Site.rpc (the chain's public RPC); writes go through the connected wallet.
+const rpc = (method, params, signal) => window.Site.rpc(method, params, signal);
+export async function read(to, signature, types, values, returns, signal) {
+  const data = await rpc("eth_call", [{ to, data: calldata(signature, types, values) }, "latest"], signal);
+  if (!data || data === "0x") throw new Error("The contract returned no data.");
+  return decode(returns, data);
+}
+const codeCache = new Map();
+export async function isDeployed(address, signal) {
+  if (!address) return false;
+  if (codeCache.get(address) === true) return true;
+  const code = await rpc("eth_getCode", [address, "latest"], signal);
+  const yes = !!code && code !== "0x";
+  codeCache.set(address, yes);
+  return yes;
+}
+// True when the verifier, registry and vault all have code on the chain.
+export async function status(signal) {
+  const [verifier, registry, vault] = await Promise.all(["verifier", "registry", "vault"].map((k) => isDeployed(DEPLOYMENTS.contracts[k]?.address, signal)));
+  return { verifier, registry: registry && verifier, vault: vault && verifier };
+}
+
+export async function waitForReceipt(hash, { signal, timeout = 120e3, onPoll } = {}) {
+  const until = Date.now() + timeout;
+  for (let i = 0; ; i++) {
+    signal?.throwIfAborted();
+    const r = await rpc("eth_getTransactionReceipt", [hash], signal).catch(() => null);
+    if (r) {
+      if (r.status !== "0x1") throw new Error("The transaction was reverted on-chain.");
+      return r;
+    }
+    if (Date.now() > until) throw new Error("The transaction is still pending. Check it on the explorer.");
+    onPoll?.(i);
+    await new Promise((res) => setTimeout(res, Math.min(600 + i * 200, 2000)));
+  }
+}
+
+// Scans recent blocks for a contract's events (the public RPC allows 10M-block windows when an
+// address is given). Returns decoded-enough logs, newest first.
+export async function logs(address, eventSignature, filters = [], { windows = 2, signal } = {}) {
+  const latest = Number.parseInt(await rpc("eth_blockNumber", [], signal), 16);
+  const span = 9_999_000;
+  const out = [];
+  for (let w = 0, to = latest; w < windows && to > 0; w++, to -= span + 1) {
+    const from = Math.max(0, to - span);
+    const list = await rpc(
+      "eth_getLogs",
+      [{ address, fromBlock: "0x" + from.toString(16), toBlock: "0x" + to.toString(16), topics: [topic(eventSignature), ...filters] }],
+      signal,
+    );
+    out.push(...list.reverse());
+    if (from === 0) break;
+  }
+  return out;
+}
+export const topicAddress = (a) => "0x" + "0".repeat(24) + String(a).replace(/^0x/, "").toLowerCase();
+
+/* ---------- Registry ---------- */
+const R = () => DEPLOYMENTS.contracts.registry?.address ?? null;
+const PROOF_FIELDS = "uint256,bytes32,bytes32,uint64,uint64,uint64"; // nonce, identity, digest, issuedAt, expiresAt, publishedAt
+const proofRecord = ([nonce, identity, digest, issuedAt, expiresAt, publishedAt]) => ({
+  nonce: Number(nonce),
+  identity,
+  digest,
+  issuedAt: Number(issuedAt),
+  expiresAt: Number(expiresAt),
+  publishedAt: Number(publishedAt),
+});
+export const registry = {
+  get address() {
+    return R();
+  },
+  async identityOf(wallet, signal) {
+    const [identity, registeredAt, nonce, proofCount] = await read(R(), "identityOf(address)", ["address"], [wallet], ["bytes32", "uint64", "uint256", "uint256"], signal);
+    const none = /^0x0{64}$/.test(identity);
+    return { registered: !none, identity: none ? null : identity, address: none ? null : identityFromId(identity), registeredAt: Number(registeredAt), nonce, proofCount: Number(proofCount) };
+  },
+  // Attested transfers the wallet has made (the nonce also counts bindings, unbinds and proofs).
+  async transferCount(wallet, signal) {
+    const [n] = await read(R(), "transferCount(address)", ["address"], [wallet], ["uint256"], signal);
+    return Number(n);
+  },
+  async publicKeyOf(wallet, signal) {
+    const [pk] = await read(R(), "publicKeyOf(address)", ["address"], [wallet], ["bytes"], signal);
+    return pk.length ? pk : null;
+  },
+  async walletOf(identity, signal) {
+    const [w] = await read(R(), "walletOf(bytes32)", ["bytes32"], [identity], ["address"], signal);
+    return /^0x0{40}$/.test(w) ? null : w;
+  },
+  async directory(start, count, signal) {
+    const [size] = await read(R(), "directorySize()", [], [], ["uint256"], signal);
+    const [wallets, ids] = await read(R(), "directory(uint256,uint256)", ["uint256", "uint256"], [start, count], ["address[]", "bytes32[]"], signal);
+    return { size: Number(size), entries: wallets.map((w, i) => ({ wallet: w, identity: ids[i], address: identityFromId(ids[i]) })) };
+  },
+  // Published proofs in publication order. Each carries its own nonce: proofs and attested transfers
+  // share one nonce sequence, so a proof's position in this list is not its nonce.
+  async proofsOf(wallet, start, count, signal) {
+    const [list] = await read(R(), "proofsOf(address,uint256,uint256)", ["address", "uint256", "uint256"], [wallet, start, count], [`tuple(${PROOF_FIELDS})[]`], signal);
+    return list.map(proofRecord);
+  },
+  // The proof published with `nonce`, or null when that nonce was not used by a proof.
+  async proofOf(wallet, nonce, signal) {
+    const fields = await read(R(), "proofOf(address,uint256)", ["address", "uint256"], [wallet, nonce], PROOF_FIELDS.split(","), signal);
+    return fields[5] === 0n ? null : proofRecord(fields);
+  },
+  registerData: (publicKey, signature) => calldata("register(bytes,bytes)", ["bytes", "bytes"], [publicKey, signature]),
+  rotateData: (publicKey, signature, expiresAt, currentSignature) =>
+    calldata("rotate(bytes,bytes,uint64,bytes)", ["bytes", "bytes", "uint64", "bytes"], [publicKey, signature, expiresAt, currentSignature]),
+  revokeData: (wallet, expiresAt, signature) => calldata("revoke(address,uint64,bytes)", ["address", "uint64", "bytes"], [wallet, expiresAt, signature]),
+  publishProofData: (wallet, issuedAt, expiresAt, signature) =>
+    calldata("publishProof(address,uint64,uint64,bytes)", ["address", "uint64", "uint64", "bytes"], [wallet, issuedAt, expiresAt, signature]),
+  transferData: (to, expiresAt, signature) => calldata("transfer(address,uint64,bytes)", ["address", "uint64", "bytes"], [to, expiresAt, signature]),
+  transferTokenData: (token, to, amount, expiresAt, signature) =>
+    calldata("transferToken(address,address,uint256,uint64,bytes)", ["address", "address", "uint256", "uint64", "bytes"], [token, to, amount, expiresAt, signature]),
+};
+
+/* ---------- Vault ---------- */
+const V = () => DEPLOYMENTS.contracts.vault?.address ?? null;
+export const ETH = "0x0000000000000000000000000000000000000000";
+export const vault = {
+  get address() {
+    return V();
+  },
+  async balanceOf(identity, asset = ETH, signal) {
+    const [v] = await read(V(), "balanceOf(bytes32,address)", ["bytes32", "address"], [identity, asset], ["uint256"], signal);
+    return v;
+  },
+  async nonceOf(identity, signal) {
+    const [v] = await read(V(), "nonceOf(bytes32)", ["bytes32"], [identity], ["uint256"], signal);
+    return v;
+  },
+  async totalHeld(asset = ETH, signal) {
+    const [v] = await read(V(), "totalHeld(address)", ["address"], [asset], ["uint256"], signal);
+    return v;
+  },
+  depositData: (identity) => calldata("deposit(bytes32)", ["bytes32"], [identity]),
+  depositTokenData: (identity, token, amount) => calldata("depositToken(bytes32,address,uint256)", ["bytes32", "address", "uint256"], [identity, token, amount]),
+  withdrawData: ({ identity, asset, to, amount, expiresAt, publicKey, signature }) =>
+    calldata(
+      "withdraw(bytes32,address,address,uint256,uint64,bytes,bytes)",
+      ["bytes32", "address", "address", "uint256", "uint64", "bytes", "bytes"],
+      [identity, asset, to, amount, expiresAt, publicKey, signature],
+    ),
+};
+
+/* ---------- Token bond ----------
+   VeriqBond locks the project token under the identity of the registered wallet that makes the bond,
+   until a time chosen then; an unlocked bond is released with an ML-DSA-44 signature. Mainnet only. */
+const B = () => DEPLOYMENTS.contracts.bond?.address ?? null;
+const BOND_FIELDS = "bytes32,address,uint64,bool,uint256"; // identity, funder, unlockAt, released, amount
+const bondRecord = (id, [identity, funder, unlockAt, released, amount]) => ({ id: Number(id), identity, funder, unlockAt: Number(unlockAt), released, amount });
+export const bond = {
+  get address() {
+    return B();
+  },
+  get token() {
+    return DEPLOYMENTS.contracts.bond?.token ?? null;
+  },
+  MIN_LOCK: 86400,
+  MAX_LOCK: 730 * 86400,
+  MIN_AMOUNT: 10n ** 18n, // one whole token (18 decimals)
+  async bondedOf(identity, signal) {
+    const [v] = await read(B(), "bondedOf(bytes32)", ["bytes32"], [identity], ["uint256"], signal);
+    return v;
+  },
+  async totalBonded(signal) {
+    const [v] = await read(B(), "totalBonded()", [], [], ["uint256"], signal);
+    return v;
+  },
+  async bondCount(signal) {
+    const [v] = await read(B(), "bondCount()", [], [], ["uint256"], signal);
+    return Number(v);
+  },
+  async bondAt(id, signal) {
+    return bondRecord(id, await read(B(), "bondAt(uint256)", ["uint256"], [id], BOND_FIELDS.split(","), signal));
+  },
+  async bondCountOf(identity, signal) {
+    const [v] = await read(B(), "bondCountOf(bytes32)", ["bytes32"], [identity], ["uint256"], signal);
+    return Number(v);
+  },
+  // Up to `count` of the identity's bonds, oldest first.
+  async bondsOf(identity, start, count, signal) {
+    const [ids, list] = await read(B(), "bondsOf(bytes32,uint256,uint256)", ["bytes32", "uint256", "uint256"], [identity, start, count], ["uint256[]", `tuple(${BOND_FIELDS})[]`], signal);
+    return list.map((b, i) => bondRecord(ids[i], b));
+  },
+  // Every bond of the identity (pages of 100), with the totals a reader needs: locked now, unlocked but
+  // not released, and the next unlock time.
+  async summary(identity, signal, now = Math.floor(Date.now() / 1000)) {
+    const n = await bond.bondCountOf(identity, signal);
+    const all = [];
+    for (let start = 0; start < n; start += 100) all.push(...(await bond.bondsOf(identity, start, 100, signal)));
+    const open = all.filter((b) => !b.released);
+    const locked = open.filter((b) => b.unlockAt > now);
+    return {
+      bonds: all,
+      locked: locked.reduce((s, b) => s + b.amount, 0n),
+      unlocked: open.filter((b) => b.unlockAt <= now).reduce((s, b) => s + b.amount, 0n),
+      nextUnlock: locked.reduce((m, b) => (m === null || b.unlockAt < m ? b.unlockAt : m), null),
+      lastUnlock: locked.reduce((m, b) => (m === null || b.unlockAt > m ? b.unlockAt : m), null),
+    };
+  },
+  // Identities that bonds made by `funder` belong to (from Bonded events), so bonds under an identity the
+  // wallet was registered with before a rotation still show up.
+  async identitiesFundedBy(funder, signal) {
+    const list = await logs(B(), EVENTS.Bonded, [null, null, topicAddress(funder)], { signal });
+    return [...new Set(list.map((l) => String(l.topics[1]).toLowerCase()))];
+  },
+  bondData: (amount, unlockAt) => calldata("bond(uint256,uint64)", ["uint256", "uint64"], [amount, unlockAt]),
+  releaseData: ({ id, to, expiresAt, publicKey, signature }) =>
+    calldata("release(uint256,address,uint64,bytes,bytes)", ["uint256", "address", "uint64", "bytes", "bytes"], [id, to, expiresAt, publicKey, signature]),
+};
+
+/* ---------- ERC-20 ---------- */
+export const erc20 = {
+  async meta(token, signal) {
+    const get = (sig, type) => read(token, sig, [], [], [type], signal).then((r) => r[0]).catch(() => null);
+    const str = async (sig) => {
+      const raw = await rpc("eth_call", [{ to: token, data: calldata(sig) }, "latest"], signal).catch(() => null);
+      if (!raw || raw === "0x") return null;
+      try {
+        const b = fromHex(raw);
+        if (b.length === 32) return new TextDecoder().decode(b).replace(/\0+$/, "") || null; // bytes32-style names
+        return new TextDecoder().decode(decode(["bytes"], b)[0]);
+      } catch {
+        return null;
+      }
+    };
+    const [name, symbol, decimals] = await Promise.all([str("name()"), str("symbol()"), get("decimals()", "uint8")]);
+    return { name, symbol, decimals: decimals == null ? null : Number(decimals) };
+  },
+  async balanceOf(token, owner, signal) {
+    const [v] = await read(token, "balanceOf(address)", ["address"], [owner], ["uint256"], signal);
+    return v;
+  },
+  async allowance(token, owner, spender, signal) {
+    const [v] = await read(token, "allowance(address,address)", ["address", "address"], [owner, spender], ["uint256"], signal);
+    return v;
+  },
+  approveData: (spender, amount) => calldata("approve(address,uint256)", ["address", "uint256"], [spender, amount]),
+};
+
+// Parses a decimal string ("1.25") into base units, refusing more decimals than the asset has.
+export function parseUnits(text, decimals = 18) {
+  const s = String(text).trim();
+  if (!/^\d+(\.\d+)?$/.test(s)) throw new Error("Enter an amount such as 0.5.");
+  const [whole, frac = ""] = s.split(".");
+  if (frac.length > decimals) throw new Error(`Use at most ${decimals} decimal places.`);
+  return BigInt(whole) * 10n ** BigInt(decimals) + BigInt((frac + "0".repeat(decimals)).slice(0, decimals) || "0");
+}
+export function formatUnits(value, decimals = 18, digits = 6) {
+  const v = BigInt(value);
+  const base = 10n ** BigInt(decimals);
+  const frac = (v % base).toString().padStart(decimals, "0").slice(0, digits).replace(/0+$/, "");
+  return `${(v / base).toLocaleString("en-US")}${frac ? "." + frac : ""}`;
+}

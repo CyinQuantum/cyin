@@ -1,0 +1,92 @@
+# Changelog
+
+Notable changes to Veriq Protocol, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## CYIN
+
+- Renamed the site to CYIN: name, logo (Orbit C), app icons, link previews and the Quantum Violet theme in dark and light.
+- New header: live block chip, frosted floating bar; hero backdrop drawn as a gravity well.
+- Token page in pre-launch mode with the ticker $CYIN; the Veriq token address, X account, domain, Privy app and token bond are not used.
+- Uses the Veriq Protocol contracts unchanged (same addresses, same signed formats). Entries below are the history of Veriq Protocol.
+
+## [Unreleased]
+
+### Added
+
+- Token page: **Add $VERIQ to wallet** (EIP-747). It moves the wallet to Robinhood Chain first (adding the network if the wallet does not know it), then adds the token with the symbol and decimals read from the contract, and waits for that read if it is still running. Declines, a missing wallet and errors are explained beside the button.
+- Token page: **Add $VERIQ by hand**, with the network, the contract address (with a copy button), the symbol and the decimals, and four steps for wallets without EIP-747.
+- Token page: a link to the token's holders and transfers on the explorer.
+- Every footer shows the `$VERIQ` contract address in full, with a copy button and a link to the Token page.
+- `/press`: a press kit with the logo (SVG and PNG), name and ticker, approved descriptions, the token and protocol contract addresses, the official links, the link-preview images and what not to claim. Linked from every footer.
+- Token page: **Tracked on HEY Research Lab**, an independent record. HEY's token check reads "Project names this contract", and HEY lists other Robinhood Chain tokens that use the `$VERIQ` ticker; the page links to HEY's record and says what it is not.
+- Token page: the first safety check now warns that other tokens on Robinhood Chain use the `$VERIQ` ticker.
+- `/press`: an **Independent records** section with the HEY Research Lab page.
+- `/stats`: live protocol stats for the network you pick (registered wallets, key rotations, revocations, proofs, attested transfers, vault deposits and withdrawals, ETH in the vault) and the latest events, counted in the browser from the contracts' events and state.
+- `/integrity` (**Verify this site**) and `/integrity.json`: the commit the site was built from and the SHA-256 of every file in it. The page downloads every file again without the cache and compares, and shows how to rebuild the site and diff the list.
+- Every script and stylesheet tag carries a Subresource Integrity hash (`sha384`) and a content version (`?v=`), so a cached old file is never paired with a new page. `npm run check` checks both and the file list. The offline export leaves them out, as `file://` pages cannot use SRI.
+- Scanner: **Batch scan** of up to 20 addresses, with CSV and JSON downloads, and a **Watchlist** of up to 50 addresses per network in local storage, with **Check all** and what changed since the last check. A **Watch** button on each scan result.
+- `/start`: **First steps on the testnet**, a five-step checklist that ticks itself off from this browser and the testnet.
+- Docs: "Batch scan and watchlist" in the Scanner methodology and "Site code" in the security model.
+- `VeriqBond`, a fourth contract with no owner, admin or upgrade path: it locks $VERIQ under a registered identity until a chosen date (1 to 730 days ahead, at least one token per bond), and only an ML-DSA-44 signature from that identity's key releases it afterwards. No yield, rewards or slashing. Deployed on Robinhood Chain on December 14, 2026 at `0xd47baca8c25aead7aa2c232bf3c20384183d6bc0`, verified on Sourcify ([record](contracts/DEPLOYMENTS.md#token-bond-on-robinhood-chain-4663)). Internal review in [`audit/bond-review.md`](audit/bond-review.md); `npm run test:bond` runs its 88 checks.
+- Vault: a **Bond** tab to bond $VERIQ for 30 days, 90 days, 180 days, 1 year or 2 years, list your bonds and release them; **$VERIQ** as a ready deposit asset with the official contract filled in (`?asset=veriq`, `?mode=bond`).
+- Wallet: `?asset=veriq` preselects $VERIQ for an attested transfer.
+- Token page: **Use $VERIQ with Veriq** (`/token/#use`). `/stats`: the $VERIQ held in the vault, the $VERIQ bonded and the open bonds.
+- Scanner: the $VERIQ bonded under a registered identity. Identity page: a warning that bonds stay with the identity they were made under after a rotation or a revocation.
+- Deploy page: the token bond as a fourth item, on mainnet only, after the verifier and the registry.
+
+### Changed
+
+- Site and docs: the contracts' review is described as an internal review, not an external audit. The review report is still linked.
+
+## [1.0.0] - 2026-12-11
+
+The first release: the website at [veriqprotocol.com](https://veriqprotocol.com) and the three contracts that were deployed on Robinhood Chain (chain ID 4663) and Robinhood Chain Testnet (chain ID 46630) on December 10, 2026.
+
+**The contracts have not had an external audit.** They have had one internal, AI-assisted review (not an external audit), which found no critical or high-severity issues; its fixes are in the deployed contracts ([report](audit/internal-review.md)). Veriq Protocol is experimental software: use it only with amounts you can afford to lose.
+
+### Added
+
+#### Contracts
+
+| Contract | Role | Address on both networks |
+|---|---|---|
+| `MLDSA44Verifier` | ML-DSA-44 signature verification (NIST FIPS 204) in Solidity | `0xa11DC29F0aD03c5270cCdBD562b5fd950ea8a832` |
+| `VeriqRegistry` | Identities, proofs of possession, attested ETH and ERC-20 transfers | `0x0C66A3312d3DB14FbFFBd2d08f1a9cd487760e5a` |
+| `VeriqVault` | Deposits that only the ML-DSA-44 key can withdraw | `0x57F5601C7EbF1A6717E01179132fFf7f057Ef10b` |
+
+- Deployed on December 10, 2026 on Robinhood Chain and on Robinhood Chain Testnet, at the same addresses, through the CREATE2 deployment proxy `0x4e59b44847b379578588920ca78fbf26c0b4956c` with the salt `keccak256("veriq-protocol/v1")`. Each address depends only on the bytecode. Source verified on both explorers and on Sourcify; every write path was run end to end on the testnet ([deployment record](contracts/DEPLOYMENTS.md)).
+- No contract has an owner, an admin key, an upgrade path or a fee.
+- Registry: `register` binds a wallet's first ML-DSA-44 identity; `rotate` and `revoke` need a signature from the current ML-DSA-44 key, so the wallet's ECDSA key alone cannot replace or remove it. `publishProof` records time-limited proofs of possession. `transfer` and `transferToken` move ETH and ERC-20 tokens only when the ML-DSA-44 key signed that exact recipient, asset, amount, nonce and expiry; `transferCount` counts them.
+- Vault: anyone can deposit ETH or ERC-20 tokens for an identity; a withdrawal needs that identity's ML-DSA-44 signature, a per-identity nonce and an expiry of at most one day, and anyone may submit it.
+- Compiled with solc 0.8.39 for EVM Shanghai (registry and vault via-IR, the verifier on the legacy pipeline). `contracts/out/` holds the artifacts and the exact solc standard JSON input of each contract; `contracts/tools/gen-mldsa44.mjs` generates the verifier's tables and Keccak.
+- The protocol specification, [contracts/PROTOCOL.md](contracts/PROTOCOL.md): key and backup formats, every signed digest, the contract interfaces, the proof file and the browser API.
+
+#### Website
+
+- 13 pages and 32 documentation pages, in light and dark themes, from 320 px phones to 2560 px screens: Identity, Wallet, Vault, Scanner, Verify, Monitor, Token, Deploy, the docs and the legal pages.
+- ML-DSA-44 key generation, encryption with a passphrase (PBKDF2 and AES-256-GCM), backup and signing in the browser. The key stays on the device, except as a backup file the user downloads.
+- Connect Wallet signs in with Privy, by wallet only, and falls back to a list of browser wallets (EIP-1193 and EIP-6963).
+- Robinhood Chain Testnet alongside mainnet, chosen under **Network** in the menu, on the deploy page or with `?network=testnet`.
+- A read-only Scanner with share cards, proof verification on `/verify`, and `/deploy`, which shows the contracts' status and can deploy them from the visitor's wallet at their fixed addresses.
+- An offline export (`npm run export`): every page in one HTML file, and as a folder and a zip.
+- A link-preview image for each app page and for the docs, a sitemap, `security.txt`, and an IndexNow key with `npm run indexnow` to submit the sitemap.
+- The [whitepaper](launch/whitepaper.pdf) and [one-pager](launch/one-pager.pdf) as PDFs with their HTML sources, and a 43-second [promo video](launch/promo.mp4).
+
+#### Tests, CI and repository
+
+- Contract tests: 78 protocol checks (`npm run test:contracts`), 46 adversarial checks from the internal review (`npm run test:adversarial`) and 147 cases of the Solidity verifier against `@noble/post-quantum` (`npm run test:mldsa`). The site has a link, anchor and metadata check (`npm run check`) and a browser smoke test of every page on a desktop and a phone (`npm run test:smoke`).
+- CI on every push and pull request, and weekly: the site build, links and offline export; the browser smoke test; checks that the verifier generator and the pinned compiler reproduce the committed source and artifacts; and the contract and verifier tests. The site is published to GitHub Pages from CI only after the site, smoke and contract jobs pass.
+- CodeQL scanning of the JavaScript and the workflows, an uptime and certificate check that runs about every hour and opens an issue when the site is down, monthly Dependabot updates (the Solidity compiler stays pinned) and a weekly refresh of the README's contributor list.
+- The MIT license, [SECURITY.md](SECURITY.md) (private vulnerability reports), [CONTRIBUTING.md](CONTRIBUTING.md) and an audit-preparation package in [audit/README.md](audit/README.md).
+
+### Changed
+
+- The contract tests, the verifier test and `npm run chain` run on anvil, the local chain from [Foundry](https://github.com/foundry-rs/foundry), instead of Ganache. `scripts/anvil.mjs` starts anvil (Shanghai rules, chain ID 4663) and stops it at the end; each test run gets its own anvil on a free port. The tests and their checks are unchanged. Install Foundry with `curl -L https://foundry.paradigm.xyz | bash`, then `foundryup`; CI installs Foundry v1.5.1.
+- The `ganache` development dependency is removed, and with it the packages Ganache bundled, which carried almost all of the repository's Dependabot alerts. None of them shipped with the site.
+
+### Security
+
+- One internal, AI-assisted review (not an external audit) of the contracts before deployment found 1 medium, 2 low and 11 informational issues, and no critical or high ones. All were fixed or documented on December 10, 2026, before the contracts were deployed ([report](audit/internal-review.md)). The medium finding (M-01): the wallet's ECDSA key alone could replace or revoke its ML-DSA-44 identity; `rotate` and the signed `revoke` now need the current ML-DSA-44 key.
+
+[Unreleased]: https://github.com/veriq-protocol/veriq-protocol/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/veriq-protocol/veriq-protocol/releases/tag/v1.0.0

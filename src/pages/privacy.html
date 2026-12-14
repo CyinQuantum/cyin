@@ -1,0 +1,206 @@
+<!--{"route": "/privacy", "title": "Privacy | {{BRAND}}", "description": "What {{BRAND}} keeps in your browser, which services your browser contacts, and what happens when you connect a wallet. No analytics of our own.", "css": ["legal.css"], "js": [], "floating": true}-->
+<main class="legal-page" id="main">
+  <header class="legal-head">
+    <p class="legal-eyebrow"><i></i>Legal · Privacy</p>
+    <h1>Privacy</h1>
+    <p class="legal-lead">
+      <!--if:privy-->{{BRAND}} adds no analytics or tracking scripts of its own. Connecting a wallet is optional and goes through Privy, a sign-in service, whose
+      code collects its own usage data once it loads. This page lists what the site keeps in your browser, what Privy receives and stores when you connect, and
+      which outside services your browser contacts while you use it.<!--else:privy-->{{BRAND}} has no accounts, sets no cookies and runs no analytics or tracking scripts. This page lists what the site keeps in your browser and which outside
+      services your browser contacts while you use it.<!--endif:privy-->
+    </p>
+    <p class="legal-updated">Last updated <time datetime="2026-12-14">14 December 2026</time></p>
+  </header>
+
+  <div class="legal-layout">
+    <nav class="legal-toc" aria-labelledby="legal-toc-title">
+      <h2 id="legal-toc-title">On this page</h2>
+      <ol>
+        <li><a href="#summary">The short version</a></li>
+        <li><a href="#who">Who runs this site</a></li>
+        <li><a href="#not-collected">What we do not collect</a></li>
+        <li><a href="#browser">What stays in your browser</a></li>
+        <li><a href="#wallet"><!--if:privy-->Connecting and sign-in<!--else:privy-->Wallet connection<!--endif:privy--></a></li>
+        <li><a href="#requests">Requests to other services</a></li>
+        <li><a href="#on-chain">Public blockchain data</a></li>
+        <li><a href="#choices">Your choices</a></li>
+        <li><a href="#changes">Changes to this page</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ol>
+    </nav>
+
+    <div class="legal-body">
+      <section aria-labelledby="summary">
+        <h2 id="summary">The short version</h2>
+        <ul class="legal-summary">
+          <!--if:privy--><li>Connecting is optional. You connect a wallet you already have, through Privy, a sign-in service. Privy keeps a sign-in account that holds your wallet address, under its own privacy policy.</li><!--else:privy--><li>There are no accounts, no sign-up and no cookies.</li><!--endif:privy-->
+          <li>The site adds no analytics, advertising or tracking scripts of its own.<!--if:privy--> Privy’s code loads only when you choose Connect Wallet or a page restores an earlier Privy session; it then sends usage events to Privy and error reports to Datadog, as listed under <a href="#wallet">Connecting and sign-in</a>.<!--endif:privy--> Fonts are served by this site, not by a font service.</li>
+          <li>Keys you create on the site are encrypted with your passphrase and stay in your browser, on your device. We never receive them.</li>
+          <li>Your browser reads public blockchain data from {{SCAN_NET}} services. Addresses you scan are sent to those services.</li>
+          <li>Anything you do on-chain is public and permanent.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="who">
+        <h2 id="who">Who runs this site</h2>
+        <p>This site is run by {{LEGAL_OPERATOR}} (“we”, “us”). How to reach us is under <a href="#contact">Contact</a>.</p>
+      </section>
+
+      <section aria-labelledby="not-collected">
+        <h2 id="not-collected">What we do not collect</h2>
+        <!--if:privy--><p>
+          We run no account system or user database of our own, and the site adds no analytics, advertising, session recording or other tracking scripts of its
+          own. We do not sell personal data.
+        </p>
+        <p>
+          The one exception is sign-in. When you connect through Privy, Privy keeps a sign-in account for us that holds your wallet address. We can see these
+          accounts in Privy’s dashboard and use them only to run the sign-in. Privy’s own code also sends usage data once it loads. See
+          <a href="#wallet">Connecting and sign-in</a>.
+        </p><!--else:privy--><p>
+          There is no account system and no database of users behind this site. We do not set cookies, and the site loads no analytics, advertising, session
+          recording or other tracking scripts. We do not sell or share personal data, because we do not collect it.
+        </p><!--endif:privy-->
+        <p>
+          The site is a set of static files, hosted on GitHub Pages, a service of GitHub, Inc. GitHub may keep ordinary request logs, such as IP address, time,
+          page requested and browser type, as web servers generally do; see
+          <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub’s privacy statement</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="browser">
+        <h2 id="browser">What stays in your browser</h2>
+        <h3>Browser storage</h3>
+        <p>The site keeps a few small items in your browser’s local storage and session storage. They are not sent anywhere:</p>
+        <ul>
+          <li>your theme choice (light or dark);</li>
+          <li>the name of the wallet you connected last, so the site can reconnect to it. It is removed when you disconnect;</li><!--if:testnet-->
+          <li>
+            the network you use (<code>veriq-network</code>). A network you choose in the menu is kept in local storage. A network picked through a link with
+            <code>?network=</code> in it is kept in session storage, for that browser tab only;
+          </li><!--endif:testnet-->
+          <li>the Scanner’s recent scans: the addresses you scanned, with network, time and result. “Clear history” in the Scanner removes them;</li>
+          <li>
+            the Scanner’s watchlist (<code>veriq-watchlist-v1</code>): the addresses you chose to watch, up to 50 per network, with what their last check
+            found. “Clear watchlist” or the × next to an address removes them.
+          </li>
+          <li>the time a page last reloaded itself because a file had changed after an update, in session storage, so it does so at most once a minute.</li>
+        </ul>
+        <!--if:privy--><p>
+          If Privy’s code has loaded, it keeps its own items in your browser: your Privy session data (and, depending on Privy’s settings, cookies), so you stay
+          signed in; a client ID, in local storage under <code>privy:caid</code>, which it sends with its usage events; and WalletConnect and Coinbase
+          wallet-connection data, in IndexedDB and local storage. Disconnecting signs you out of Privy. See <a href="#wallet">Connecting and sign-in</a>.
+        </p><!--endif:privy-->
+        <h3>Encrypted keys</h3>
+        <p>
+          When you create an identity in {{SHORT}} Identity, it is saved in your browser’s IndexedDB database, encrypted with a passphrase you choose. The
+          encryption key is derived from your passphrase with PBKDF2, and the data is encrypted with AES-256-GCM, using the Web Crypto built into your browser.
+          {{SHORT}} Wallet, Vault and Verify use that saved key once you enter the passphrase; they do not create keys of their own. The First steps page
+          reads only the public part of a saved identity (the wallet and identity address) to tick off its checklist, and never unlocks the key.
+        </p>
+        <p>
+          The keys and the passphrase stay on your device. We never see them and cannot recover them: if you forget the passphrase, we cannot unlock the keys for
+          you, and if you clear this site’s data, they are deleted. Keep your own backup.
+        </p>
+        <h3>Removing it</h3>
+        <p>You can remove everything listed here at any time by clearing this site’s data in your browser settings.<!--if:privy--> Cookies on privy.io belong to that site and are cleared with its data.<!--endif:privy--></p>
+      </section>
+
+      <section aria-labelledby="wallet">
+        <h2 id="wallet"><!--if:privy-->Connecting and sign-in<!--else:privy-->Wallet connection<!--endif:privy--></h2>
+        <!--if:privy--><p>
+          To act on-chain, you connect a wallet you already have, such as MetaMask or Rabby, through Privy (privy.io), a sign-in service. Sign-in is by wallet only.
+          Privy asks the wallet to sign a sign-in message, which proves you control the address. Signing it moves no funds.
+        </p>
+        <p>
+          Privy receives your wallet address and the technical data any web service sees, such as your IP address and browser type, and keeps a sign-in account
+          that holds your wallet address. Privy is a separate company; see <a href="https://www.privy.io/privacy-policy" target="_blank" rel="noopener noreferrer">Privy’s privacy policy</a>. The site works with {{SCAN_NET}}, an EVM network with chain ID {{EVM_CHAIN_ID}}.
+        </p>
+        <p>
+          Privy’s code loads only after you choose Connect Wallet, or when a page restores an earlier Privy session. Once it has loaded:
+        </p>
+        <ul>
+          <li>Privy’s code sends usage events to Privy, with a client ID that it keeps in your browser’s local storage (<code>privy:caid</code>);</li>
+          <li>Privy’s sign-in frame sends error reports to Datadog, and Cloudflare sets bot-check cookies on privy.io;</li>
+          <li>the wallet list loads wallet names and logos from WalletConnect;</li>
+          <li>Privy’s code stores WalletConnect and Coinbase wallet-connection data in your browser’s IndexedDB and local storage.</li>
+        </ul><!--else:privy--><p>
+          To act on-chain, you connect your own browser wallet, such as MetaMask or Rabby, through the standard EIP-1193 wallet interface. The site works with
+          {{SCAN_NET}}, an EVM network with chain ID {{EVM_CHAIN_ID}}.
+        </p><!--endif:privy-->
+        <p>
+          When you connect, your wallet shares your public address with the page. The site can then ask the wallet to add or switch to {{SCAN_NET}}, to sign a
+          message or to send a transaction, and your wallet asks you to approve each request. Your private keys and seed phrase stay in your wallet. The site never receives
+          them, and you should never type them into any website.
+        </p>
+        <p>Your wallet is software from another company, with its own privacy policy.</p>
+      </section>
+
+      <section aria-labelledby="requests">
+        <h2 id="requests">Requests to other services</h2>
+        <p>The site has no server of its own for data. To show live information, your browser contacts these public services directly:</p>
+        <ul>
+          <!--if:privy--><li>
+            <strong>Privy</strong> (privy.io) and the services it uses, only after you choose Connect Wallet or when a page restores an earlier Privy session: for
+            sign-in, for Privy’s usage events, and for error reports from Privy’s sign-in frame to Datadog. Cloudflare, which checks for bots on privy.io, sets
+            cookies there.
+          </li>
+          <li><strong>WalletConnect</strong> (walletconnect.com), for the wallet names and logos in Privy’s wallet list, and when you connect a phone wallet by QR code.</li><!--endif:privy-->
+          <li><strong>{{SCAN_NET}} RPC</strong> at <code>{{EVM_RPC_TEXT}}</code>, to read blocks, balances, transaction counts and contract code.</li>
+          <li>
+            <strong>The {{SCAN_NET}} block explorer</strong> (Blockscout) at <code>{{EVM_EXPLORER_TEXT}}</code>, for public chain data such as Scanner details and
+            token balances.
+          </li><!--if:testnet-->
+          <li>
+            <strong>{{TESTNET_NAME}}</strong>, only after you switch the site to the testnet: its RPC at <code>{{TESTNET_RPC_TEXT}}</code> and its explorer at
+            <code>{{TESTNET_EXPLORER_TEXT}}</code>, for the same kind of public data.
+          </li><!--endif:testnet-->
+        </ul>
+        <p>
+          <!--if:privy-->Apart from sign-in, these<!--else:privy-->These<!--endif:privy--> requests are for public blockchain data. Like any web service, these services see your IP address and what is requested, including any address you
+          type into the Scanner. They are run by third parties under their own terms and privacy policies.
+        </p>
+        <p>
+          Fonts, styles, scripts and images all come from this site<!--if:privy-->, including Privy’s code, which loads only after you choose Connect Wallet or when a
+          page restores an earlier Privy session. Privy’s sign-in window also uses a frame served by Privy, and its wallet list shows logos from WalletConnect<!--endif:privy-->. Other sites, such as X or the block explorer’s own pages, are only contacted when you follow
+          a link to them.
+        </p>
+      </section>
+
+      <section aria-labelledby="on-chain">
+        <h2 id="on-chain">Public blockchain data</h2>
+        <p>
+          Transactions on {{SCAN_NET}} are public and permanent. When you register an identity, use the vault or send any other transaction, your address and the
+          data in the transaction can be seen by anyone. Nobody, including us, can change or delete it. Think twice before you publish anything that could
+          identify you.
+        </p>
+      </section>
+
+      <section aria-labelledby="choices">
+        <h2 id="choices">Your choices</h2>
+        <p>
+          <!--if:privy-->If you connected through Privy and want that sign-in account deleted, {{LEGAL_DELETE}} Apart from that we hold no personal
+          data.<!--else:privy-->Because we hold no personal data, there is nothing for us to look up, export or delete for you.<!--endif:privy--> You control what is stored in your browser and can remove
+          it at any time, as described above. Data on the blockchain cannot be removed by anyone.
+        </p>
+      </section>
+
+      <section aria-labelledby="changes">
+        <h2 id="changes">Changes to this page</h2>
+        <p>If the site starts to handle data differently, we will update this page and the date at the top.</p>
+      </section>
+
+      <section aria-labelledby="contact">
+        <h2 id="contact">Contact</h2>
+        <p>{{LEGAL_CONTACT}}</p>
+        <p>See also the <a href="/terms">Terms of use</a> and the <a href="/disclaimer">Disclaimer</a>.</p>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="legal-footer">
+  <div class="legal-footer-inner">
+    {{FOOTER_CA}}
+    <nav class="legal-links" aria-label="Legal"><a href="/privacy" aria-current="page">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><a href="/press">Press kit</a>{{CODE_LINKS}}</nav>
+    <p>© {{YEAR}} {{BRAND}}.</p>
+  </div>
+</footer>

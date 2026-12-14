@@ -1,0 +1,72 @@
+{
+  "brand": "CYIN",
+  "short": "CYIN",
+  "handle": "cyin",
+  "tagline": "Post-Quantum Security Infrastructure",
+  "chain": "Robinhood",
+  "chainUrl": "https://docs.robinhood.com/chain/",
+  "chainLogo": "",
+  "chainLogoDark": "",
+  "chainOwner": "Robinhood Markets, Inc.",
+  "url": "",
+  "repo": "https://github.com/CyinQuantum/cyin",
+  "x": "",
+  "ca": "",
+  "evm": {
+    "name": "Robinhood Chain",
+    "chainId": 4663,
+    "rpc": "https://rpc.mainnet.chain.robinhood.com",
+    "explorer": "https://robinhoodchain.blockscout.com",
+    "currency": "ETH"
+  },
+  "testnet": {
+    "name": "Robinhood Chain Testnet",
+    "chainId": 46630,
+    "rpc": "https://rpc.testnet.chain.robinhood.com",
+    "explorer": "https://explorer.testnet.chain.robinhood.com",
+    "currency": "ETH",
+    "faucet": "https://faucet.testnet.chain.robinhood.com"
+  },
+  "privy": {
+    "appId": "",
+    "clientId": "",
+    "loginMethods": ["wallet"]
+  },
+  "token": {
+    "name": "",
+    "ticker": "CYIN",
+    "supply": "",
+    "allocation": [],
+    "buyUrl": "",
+    "chartUrl": "",
+    "decimals": ""
+  },
+  "theme": {
+    "light": {
+      "page": "#f6f6fb",
+      "surface": "#ffffff",
+      "ink": "#0d0e1a",
+      "muted": "#5b5f78",
+      "border": "#d9dbe8",
+      "signal": "#5b45e0",
+      "accent": "#5b45e0",
+      "on-accent": "#ffffff"
+    },
+    "dark": {
+      "page": "#07080d",
+      "surface": "#0f111a",
+      "ink": "#eceef6",
+      "muted": "#8b90a8",
+      "border": "#232638",
+      "signal": "#8b7cff",
+      "accent": "#8b7cff",
+      "on-accent": "#07080d"
+    }
+  },
+  "legal": {
+    "entity": "",
+    "email": "",
+    "jurisdiction": ""
+  },
+  "year": 2026
+}

@@ -1,0 +1,247 @@
+<!--{"route": "/scanner", "title": "Quantum Exposure Scanner for {{SCAN_NET}} | {{BRAND}}", "description": "Inspect any {{SCAN_NET}} wallet for cryptographic exposure, post-quantum identity and verifiable protection. No wallet connection required.", "css": ["scanner.css", "scenes.css"], "js": ["scene3d.js", "veriq-core.js", "share-card.js", "scanner.js"], "floating": true}-->
+<main id="main" class="scan-workspace">
+  <div class="scene-hero scan-hero">
+  <div>
+  <header class="scan-intro">
+    <p class="pq-eyebrow"><i></i>Read-only inspection</p>
+      <h1>{{SHORT}} Scanner</h1>
+    <p>
+      Inspect any {{SCAN_NET}} wallet for cryptographic exposure, post-quantum identity associations, and verifiable protection. No wallet connection or signature
+      required.
+    </p>
+  </header>
+  <form class="scan-form" novalidate="">
+    <label for="scanner-address" class="sr-only">{{SCAN_NET}} wallet address</label>
+    <div class="scan-control">
+      <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true">
+        <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6m5-3h8m-4-4v8" fill="none" stroke="currentColor" stroke-width="1.1"></path></svg
+      ><input
+        id="scanner-address"
+        type="text"
+        placeholder="{{SCAN_PLACEHOLDER}}"
+        data-placeholder-short="{{SCAN_PLACEHOLDER_SHORT}}"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="go"
+        aria-invalid="false"
+        aria-describedby="scan-input-note"
+        value=""
+      /><button class="scan-submit" type="submit">Scan</button>
+    </div>
+    <p id="scan-input-note" class="scan-muted">{{SCAN_NOTE}}</p>
+    <p class="sr-only" role="status" aria-live="polite" id="scan-announcer"></p>
+  </form>
+  </div>
+  <figure class="scene" data-scene="radar" aria-label="Animated radar sweep over sampled signals">
+      <figcaption class="scene-bar"><span><i></i>Exposure radar</span><span data-readout>Sweep 000° · 00 signals</span></figcaption>
+      <div class="scene-stage"></div>
+      <div class="scene-caption"><span>Amber marks exposed key material</span><span>secp256k1 · ML-DSA-44</span></div>
+    </figure>
+  </div>
+  <div class="scan-output" aria-busy="false">
+    <div class="scan-grid">
+      <div>
+        <section class="scan-panel">
+          <header class="scan-strip">
+            <h2>What we inspect</h2>
+            <span>06 checks</span>
+          </header>
+          <div class="scan-panel-body">
+            <ul class="scan-checklist">
+              <li>
+                <i aria-hidden="true"></i>
+                <div>
+                  <strong>Account classification</strong>
+                  <p>Tell a key-controlled account from a contract or an EIP-7702 delegated account.</p>
+                </div>
+              </li>
+              <li>
+                <i aria-hidden="true"></i>
+                <div>
+                  <strong>Public key exposure</strong>
+                  <p>Determine whether the secp256k1 public key can be recovered from signatures.</p>
+                </div>
+              </li>
+              <li>
+                <i aria-hidden="true"></i>
+                <div>
+                  <strong>Signature history</strong>
+                  <p>Count the transactions this address has signed on {{SCAN_NET}}.</p>
+                </div>
+              </li>
+              <li>
+                <i aria-hidden="true"></i>
+                <div>
+                  <strong>Post-quantum identity</strong>
+                  <p>Look this address up in the {{SHORT}} registry contract.</p>
+                </div>
+              </li>
+              <li>
+                <i aria-hidden="true"></i>
+                <div>
+                  <strong>PQ attestations</strong>
+                  <p>Count the proofs and transfers of this address that were verified on-chain with ML-DSA-44.</p>
+                </div>
+              </li>
+              <li>
+                <i aria-hidden="true"></i>
+                <div>
+                  <strong>Asset protection</strong>
+                  <p>Read the ETH balance and ERC-20 token balances.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+      <div>
+        <section class="scan-panel">
+          <header class="scan-strip"><h2>Protection levels</h2></header>
+          <div class="scan-panel-body">
+            <ul class="scan-levels">
+              <li>
+                <svg aria-hidden="true" class="scan-mark" viewBox="0 0 16 16" width="16" height="16">
+                  <rect x="1.5" y="1.5" width="13" height="13" fill="currentColor" stroke="currentColor"></rect>
+                </svg>
+                <div>
+                  <strong>PQ Enforced</strong>
+                  <p>Funds move only with an ML-DSA-44 signature checked on-chain, as in the {{SHORT}} vault. Wallet scans never assign this level.</p>
+                </div>
+              </li>
+              <li>
+                <svg aria-hidden="true" class="scan-mark" viewBox="0 0 16 16" width="16" height="16">
+                  <rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="currentColor"></rect>
+                  <path d="m2 8 6-6m-6 13L15 2m-7 13 7-7" stroke="currentColor"></path>
+                </svg>
+                <div>
+                  <strong>PQ Attested</strong>
+                  <p>At least one outgoing transfer was gated by a post-quantum signature verified on-chain.</p>
+                </div>
+              </li>
+              <li>
+                <svg aria-hidden="true" class="scan-mark" viewBox="0 0 16 16" width="16" height="16">
+                  <rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="currentColor"></rect>
+                  <rect x="5" y="5" width="6" height="6" fill="currentColor"></rect>
+                </svg>
+                <div>
+                  <strong>Identity Linked</strong>
+                  <p>A {{SHORT}} Identity is registered to this address.</p>
+                </div>
+              </li>
+              <li>
+                <svg aria-hidden="true" class="scan-mark" viewBox="0 0 16 16" width="16" height="16">
+                  <rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="currentColor"></rect>
+                </svg>
+                <div>
+                  <strong>Classical</strong>
+                  <p>Native ECDSA (secp256k1) authorization only.</p>
+                </div>
+              </li>
+              <li>
+                <svg aria-hidden="true" class="scan-mark" viewBox="0 0 16 16" width="16" height="16">
+                  <rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="currentColor"></rect>
+                  <path d="M5 8h6" stroke="currentColor"></path>
+                </svg>
+                <div>
+                  <strong>Undetermined</strong>
+                  <p>Evidence is incomplete or the account’s authorization is unknown.</p>
+                </div>
+              </li>
+            </ul>
+            <p class="scan-panel-note">Levels summarize observable evidence at the time of the scan.</p>
+          </div>
+        </section>
+        <section class="scan-panel">
+          <header class="scan-strip">
+            <h2>Recent scans</h2>
+            <span>This browser</span>
+          </header>
+          <div class="scan-panel-body">
+            <div class="scan-empty">
+              <strong>No scans yet</strong>
+              <p>Wallets you inspect will appear here.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div class="scan-tools">
+    <section class="scan-panel" id="batch" aria-labelledby="batch-title">
+      <header class="scan-strip"><h2 id="batch-title">Batch scan</h2><span>Up to 20 addresses</span></header>
+      <div class="scan-panel-body">
+        <p class="scan-muted">
+          Paste up to 20 {{SCAN_NET}} addresses, one per line (spaces and commas work too). Each one gets the same checks as a single scan except the ERC-20 token
+          list. Download the results as CSV or JSON, or add them all to your watchlist.
+        </p>
+        <label for="batch-input" class="sr-only">Addresses to scan, one per line</label>
+        <textarea id="batch-input" class="scan-batch-input" data-batch="input" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="0x…&#10;0x…&#10;0x…"></textarea>
+        <div class="scan-tool-actions">
+          <button type="button" class="scan-button scan-button--solid" data-batch="run">Scan list</button>
+          <span class="scan-muted scan-count" data-batch="count">0 of 20</span>
+        </div>
+        <p class="scan-tool-status" data-batch="status" role="status" aria-live="polite"></p>
+        <div class="scan-tool-results" data-batch="results" aria-busy="false"></div>
+      </div>
+    </section>
+    <section class="scan-panel" id="watchlist" aria-labelledby="watchlist-title">
+      <header class="scan-strip"><h2 id="watchlist-title">Watchlist</h2><span data-watch="count">This browser</span></header>
+      <div class="scan-panel-body">
+        <p class="scan-muted">
+          Keep up to 50 addresses per network in this browser and check them all at once: each check shows what changed since the last one. The list is never
+          uploaded, and clearing this site’s data in the browser removes it.
+        </p>
+        <form class="scan-watch-add" data-watch="form" novalidate="">
+          <label for="watch-input" class="sr-only">{{SCAN_NET}} address to watch</label>
+          <input id="watch-input" type="text" placeholder="Add an address (0x…)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" />
+          <button type="submit" class="scan-button">Add</button>
+        </form>
+        <div class="scan-tool-actions">
+          <button type="button" class="scan-button scan-button--solid" data-watch="check" disabled="">Check all</button>
+          <button type="button" class="scan-text-button" data-watch="clear" hidden="">Clear watchlist</button>
+          <span class="scan-muted" data-watch="checked"></span>
+        </div>
+        <p class="scan-tool-status" data-watch="status" role="status" aria-live="polite"></p>
+        <div class="scan-tool-results" data-watch="list"></div>
+      </div>
+    </section>
+  </div>
+  <footer class="scan-method">
+    <p>
+      {{SHORT}} Scanner evaluates observable cryptographic exposure and verifiable protection mechanisms. Results reflect available evidence at the time of
+      inspection.
+    </p>
+    <details id="scanner-methodology">
+      <summary>How the scanner works</summary>
+      <ul>
+        <li>Account type comes from <code>eth_getCode</code>: no code means a private key controls the address, code means a contract, and <code>0xef0100…</code> means an EIP-7702 delegation.</li>
+        <li>
+          An address is the last 20 bytes of the Keccak-256 hash of a secp256k1 public key. The key itself becomes public with the first signature, because
+          anyone can recover it from an ECDSA signature. The account nonce counts the transactions signed on this chain; signatures on other chains or signed
+          messages are outside this scan.
+        </li>
+        <li>
+          Identity and attestations come from the {{SHORT}} registry contract: the registered ML-DSA-44 key, the number of proofs, and the number of transfers
+          that went through the contract. The contract verified every one of those signatures before accepting it.
+        </li>
+        <li>
+          PQ Attested means at least one outgoing transfer was gated by a verified ML-DSA-44 signature. Identity Linked means a key is registered. Classical
+          means ECDSA only. Contracts are Undetermined, because their rules decide who can move funds; the one exception is the {{SHORT}} vault contract, which is PQ Enforced. Wallet scans never assign PQ Enforced.
+        </li>
+        <li>Token balances come from the Blockscout explorer. When the explorer does not answer, token balances are not shown. RPC outages can limit coverage.</li>
+        <li>
+          Batch scan and the watchlist make the same reads for each address (account type, transactions, balance, registry identity and attested transfers), three
+          addresses at a time, without the ERC-20 token list. The watchlist is kept in this browser’s local storage, up to 50 addresses per network, and is never
+          uploaded. A check compares each address with its previous check.
+        </li>
+      </ul>
+      <p>
+        <a href="https://ethereum.org/en/developers/docs/accounts/">Ethereum accounts</a> ·
+        <a href="https://eips.ethereum.org/EIPS/eip-7702">EIP-7702</a> ·
+        <a href="https://csrc.nist.gov/pubs/fips/204/final">NIST FIPS 204</a>
+      </p>
+    </details>
+    <nav class="scan-legal" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a></nav>
+  </footer>
+</main>

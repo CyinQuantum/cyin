@@ -1,0 +1,276 @@
+<!--{"route":"/docs/cryptography/signed-digests","title":"Signed digests · Docs | {{BRAND}}","description":"The five 32-byte messages an ML-DSA-44 key signs (Binding, Unbind, Proof, Transfer and Withdraw), what each one covers, and how to rebuild them.","css":["docs.css"],"js":["veriq-core.js","docs.js"],"floating":true}-->
+<div class="docs-layout">
+  <a class="docs-skip" href="#docs-content">Skip to documentation content</a>
+  <aside class="docs-sidebar" aria-label="Documentation">
+    <button class="docs-search-trigger"><span>Search docs</span><kbd>Ctrl K</kbd></button>
+    <nav aria-label="Documentation pages" class="docs-menu">
+      <div class="docs-nav-group">
+        <button type="button" aria-expanded="false" aria-controls="sidebar-getting-started">Getting started<span aria-hidden="true">+</span></button>
+        <ul id="sidebar-getting-started" hidden="">
+          <li data-nested="false"><a href="/docs">Introduction</a></li>
+          <li data-nested="false"><a href="/docs/quickstart">Quickstart</a></li>
+          <li data-nested="false"><a href="/docs/architecture">Architecture</a></li>
+        </ul>
+      </div>
+      <div class="docs-nav-group">
+        <button type="button" aria-expanded="false" aria-controls="sidebar-core-utilities">Core utilities<span aria-hidden="true">+</span></button>
+        <ul id="sidebar-core-utilities" hidden="">
+          <li data-nested="false"><a href="/docs/identity">Identity</a></li>
+          <li data-nested="true"><a href="/docs/identity/key-management">Key management</a></li>
+          <li data-nested="true"><a href="/docs/identity/backup-recovery">Backup and recovery</a></li>
+          <li data-nested="false"><a href="/docs/wallet">Wallet</a></li>
+          <li data-nested="true"><a href="/docs/wallet/register">Register an identity</a></li>
+          <li data-nested="true"><a href="/docs/wallet/receive">Receive ETH and tokens</a></li>
+          <li data-nested="true"><a href="/docs/wallet/attested-transfers">Attested transfers</a></li>
+          <li data-nested="true"><a href="/docs/wallet/replace-revoke">Replace or revoke</a></li>
+          <li data-nested="false"><a href="/docs/scanner">Scanner</a></li>
+          <li data-nested="true"><a href="/docs/scanner/methodology">Scanner methodology</a></li>
+          <li data-nested="true"><a href="/docs/scanner/classification">Exposure classifications</a></li>
+          <li data-nested="false"><a href="/docs/verify">{{SHORT}} Verify</a></li>
+          <li data-nested="true"><a href="/docs/verify/proof-of-possession">Proof of possession</a></li>
+          <li data-nested="true"><a href="/docs/verify/public-proofs">Public proofs</a></li>
+          <li data-nested="false"><a href="/docs/vault">{{SHORT}} Vault</a></li>
+        </ul>
+      </div>
+      <div class="docs-nav-group">
+        <button type="button" aria-expanded="true" aria-controls="sidebar-cryptography">Cryptography<span aria-hidden="true">−</span></button>
+        <ul id="sidebar-cryptography">
+          <li data-nested="true"><a href="/docs/cryptography/ml-dsa-44">ML-DSA-44</a></li>
+          <li data-nested="true"><a href="/docs/cryptography/identity-address">Identity address</a></li>
+          <li data-nested="true"><a aria-current="page" href="/docs/cryptography/signed-digests">Signed digests</a></li>
+        </ul>
+      </div>
+      <div class="docs-nav-group">
+        <button type="button" aria-expanded="false" aria-controls="sidebar-developers">Developers<span aria-hidden="true">+</span></button>
+        <ul id="sidebar-developers" hidden="">
+          <li data-nested="false"><a href="/docs/contracts">Contracts overview</a></li>
+          <li data-nested="true"><a href="/docs/contracts/registry">Registry</a></li>
+          <li data-nested="true"><a href="/docs/contracts/vault">Vault contract</a></li>
+          <li data-nested="true"><a href="/docs/contracts/verifier">Verifier</a></li>
+          <li data-nested="true"><a href="/docs/developers/proof-format">Public proof format</a></li>
+          <li data-nested="true"><a href="/docs/developers/integration">Integration guide</a></li>
+        </ul>
+      </div>
+      <div class="docs-nav-group">
+        <button type="button" aria-expanded="false" aria-controls="sidebar-security">Security<span aria-hidden="true">+</span></button>
+        <ul id="sidebar-security" hidden="">
+          <li data-nested="false"><a href="/docs/security">Security model</a></li>
+          <li data-nested="true"><a href="/docs/security/threat-model">Threat model</a></li>
+          <li data-nested="true"><a href="/docs/security/limitations">Implementation limitations</a></li>
+        </ul>
+      </div>
+      <div class="docs-nav-group">
+        <button type="button" aria-expanded="false" aria-controls="sidebar-resources">Resources<span aria-hidden="true">+</span></button>
+        <ul id="sidebar-resources" hidden="">
+          <li data-nested="false"><a href="/docs/glossary">Glossary</a></li>
+          <li data-nested="false"><a href="/docs/faq">FAQ</a></li>
+        </ul>
+      </div>
+    </nav>
+  </aside>
+  <div class="docs-mobile-bar"><button>Documentation menu</button><button>Search</button></div>
+  <dialog class="docs-dialog docs-drawer" aria-label="Documentation menu">
+    <div class="docs-dialog-head"><strong>Documentation</strong><button>Close</button></div>
+    <nav aria-label="Documentation pages" class="docs-menu">
+      <div class="docs-nav-group">
+        <button type="button" aria-expanded="false" aria-controls="drawer-getting-started">Getting started<span aria-hidden="true">+</span></button>
+        <ul id="drawer-getting-started" hidden="">
+          <li data-nested="false"><a href="/docs">Introduction</a></li>
+          <li data-nested="false"><a href="/docs/quickstart">Quickstart</a></li>
+          <li data-nested="false"><a href="/docs/architecture">Architecture</a></li>
+        </ul>
+      </div>
+      <div class="docs-nav-group">
+        <button type="button" aria-expanded="false" aria-controls="drawer-core-utilities">Core utilities<span aria-hidden="true">+</span></button>
+        <ul id="drawer-core-utilities" hidden="">
+          <li data-nested="false"><a href="/docs/identity">Identity</a></li>
+          <li data-nested="true"><a href="/docs/identity/key-management">Key management</a></li>
+          <li data-nested="true"><a href="/docs/identity/backup-recovery">Backup and recovery</a></li>
+          <li data-nested="false"><a href="/docs/wallet">Wallet</a></li>
+          <li data-nested="true"><a href="/docs/wallet/register">Register an identity</a></li>
+          <li data-nested="true"><a href="/docs/wallet/receive">Receive ETH and tokens</a></li>
+          <li data-nested="true"><a href="/docs/wallet/attested-transfers">Attested transfers</a></li>
+          <li data-nested="true"><a href="/docs/wallet/replace-revoke">Replace or revoke</a></li>
+          <li data-nested="false"><a href="/docs/scanner">Scanner</a></li>
+          <li data-nested="true"><a href="/docs/scanner/methodology">Scanner methodology</a></li>
+          <li data-nested="true"><a href="/docs/scanner/classification">Exposure classifications</a></li>
+          <li data-nested="false"><a href="/docs/verify">{{SHORT}} Verify</a></li>
+          <li data-nested="true"><a href="/docs/verify/proof-of-possession">Proof of possession</a></li>
+          <li data-nested="true"><a href="/docs/verify/public-proofs">Public proofs</a></li>
+          <li data-nested="false"><a href="/docs/vault">{{SHORT}} Vault</a></li>
+        </ul>
+      </div>
+      <div class="docs-nav-group">
+        <button type="button" aria-expanded="true" aria-controls="drawer-cryptography">Cryptography<span aria-hidden="true">−</span></button>
+        <ul id="drawer-cryptography">
+          <li data-nested="true"><a href="/docs/cryptography/ml-dsa-44">ML-DSA-44</a></li>
+          <li data-nested="true"><a href="/docs/cryptography/identity-address">Identity address</a></li>
+          <li data-nested="true"><a aria-current="page" href="/docs/cryptography/signed-digests">Signed digests</a></li>
+        </ul>
+      </div>
+      <div class="docs-nav-group">
+        <button type="button" aria-expanded="false" aria-controls="drawer-developers">Developers<span aria-hidden="true">+</span></button>
+        <ul id="drawer-developers" hidden="">
+          <li data-nested="false"><a href="/docs/contracts">Contracts overview</a></li>
+          <li data-nested="true"><a href="/docs/contracts/registry">Registry</a></li>
+          <li data-nested="true"><a href="/docs/contracts/vault">Vault contract</a></li>
+          <li data-nested="true"><a href="/docs/contracts/verifier">Verifier</a></li>
+          <li data-nested="true"><a href="/docs/developers/proof-format">Public proof format</a></li>
+          <li data-nested="true"><a href="/docs/developers/integration">Integration guide</a></li>
+        </ul>
+      </div>
+      <div class="docs-nav-group">
+        <button type="button" aria-expanded="false" aria-controls="drawer-security">Security<span aria-hidden="true">+</span></button>
+        <ul id="drawer-security" hidden="">
+          <li data-nested="false"><a href="/docs/security">Security model</a></li>
+          <li data-nested="true"><a href="/docs/security/threat-model">Threat model</a></li>
+          <li data-nested="true"><a href="/docs/security/limitations">Implementation limitations</a></li>
+        </ul>
+      </div>
+      <div class="docs-nav-group">
+        <button type="button" aria-expanded="false" aria-controls="drawer-resources">Resources<span aria-hidden="true">+</span></button>
+        <ul id="drawer-resources" hidden="">
+          <li data-nested="false"><a href="/docs/glossary">Glossary</a></li>
+          <li data-nested="false"><a href="/docs/faq">FAQ</a></li>
+        </ul>
+      </div>
+    </nav>
+  </dialog>
+  <dialog class="docs-dialog docs-search" aria-label="Search documentation">
+    <div class="docs-dialog-head"><label for="docs-query">Search documentation</label><button>Close</button></div>
+    <input id="docs-query" aria-controls="docs-search-results" placeholder="Search articles, functions or events" value="" />
+    <p class="docs-search-status" role="status">Search headings, article text and contract functions.</p>
+    <ul id="docs-search-results"></ul>
+  </dialog>
+  <aside class="docs-toc" aria-label="Page contents">
+    <nav aria-label="On this page" class="docs-toc-wide">
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#construction" aria-current="location">Construction</a></li>
+        <li><a href="#type-strings">Type strings</a></li>
+        <li><a href="#digest-calculator">Digest calculator</a></li>
+        <li><a href="#field-rules">Field rules</a></li>
+        <li><a href="#not-eip-712">Not EIP-712</a></li>
+        <li><a href="#test-vectors">Test vectors</a></li>
+      </ul>
+    </nav>
+    <details class="docs-toc-small">
+      <summary>On this page</summary>
+      <nav aria-label="On this page">
+        <ul>
+            <li><a href="#construction" aria-current="location">Construction</a></li>
+            <li><a href="#type-strings">Type strings</a></li>
+            <li><a href="#digest-calculator">Digest calculator</a></li>
+            <li><a href="#field-rules">Field rules</a></li>
+            <li><a href="#not-eip-712">Not EIP-712</a></li>
+            <li><a href="#test-vectors">Test vectors</a></li>
+        </ul>
+      </nav>
+    </details>
+  </aside>
+  <main id="docs-content" class="docs-main" tabindex="-1">
+    <header class="docs-title">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumbs">
+        <a href="/docs">Docs</a><span aria-hidden="true">/</span><span aria-current="page">Signed digests</span>
+      </nav>
+      <h1>Signed digests</h1>
+      <p>The five 32-byte messages an ML-DSA-44 key signs, and how to rebuild them.</p>
+    </header>
+    <section aria-labelledby="construction" class="docs-section">
+      <div class="docs-heading"><h2 id="construction">Construction</h2><a class="docs-heading-anchor" href="#construction" aria-label="Link to section: Construction">#</a></div>
+      <pre class="docs-pre" tabindex="0"><code>TYPEHASH = keccak256(&lt;type string&gt;)
+digest   = keccak256(abi.encode(TYPEHASH, chainId, contract, ...fields))</code></pre>
+      <p>The ML-DSA-44 key signs the 32 digest bytes. Every digest names the chain ID and the contract that will check it, so a signature cannot be reused on another chain or contract. The type hash keeps the five kinds apart.</p>
+    </section>
+    <section aria-labelledby="type-strings" class="docs-section">
+      <div class="docs-heading"><h2 id="type-strings">Type strings</h2><a class="docs-heading-anchor" href="#type-strings" aria-label="Link to section: Type strings">#</a></div>
+      <div class="docs-table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Kind</th><th scope="col">Type string</th><th scope="col">Checked by</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Binding</th><td><code>Veriq.Binding(uint256 chainId,address registry,address wallet,bytes32 identity,uint256 nonce)</code></td><td><code>VeriqRegistry.register</code>, <code>rotate</code> (signed by the new key)</td></tr>
+            <tr><th scope="row">Unbind</th><td><code>Veriq.Unbind(uint256 chainId,address registry,address wallet,bytes32 identity,bytes32 next,uint256 nonce,uint64 expiresAt)</code></td><td><code>VeriqRegistry.rotate</code>, <code>revoke</code> (signed by the current key)</td></tr>
+            <tr><th scope="row">Proof</th><td><code>Veriq.Proof(uint256 chainId,address registry,address wallet,bytes32 identity,uint256 nonce,uint64 issuedAt,uint64 expiresAt)</code></td><td><code>VeriqRegistry.publishProof</code></td></tr>
+            <tr><th scope="row">Transfer</th><td><code>Veriq.Transfer(uint256 chainId,address registry,address wallet,bytes32 identity,address asset,address to,uint256 amount,uint256 nonce,uint64 expiresAt)</code></td><td><code>VeriqRegistry.transfer</code>, <code>transferToken</code></td></tr>
+            <tr><th scope="row">Withdraw</th><td><code>Veriq.Withdraw(uint256 chainId,address vault,bytes32 identity,address asset,address to,uint256 amount,uint256 nonce,uint64 expiresAt)</code></td><td><code>VeriqVault.withdraw</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="docs-table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Kind</th><th scope="col">Type hash</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Binding</th><td><code>0xdccdff4cc3ad9508d5bd4ee132b277b374468bfea74d98dd4365421f34429ad0</code></td></tr>
+            <tr><th scope="row">Unbind</th><td><code>0x4e8065888d23a8d7be4a97659cbdc526cff4d430b59af78fe24c4db6a8f289ae</code></td></tr>
+            <tr><th scope="row">Proof</th><td><code>0x67857e033599ad75d25470a5203274e2156e268032fca74f1611ab1f9c87b5b8</code></td></tr>
+            <tr><th scope="row">Transfer</th><td><code>0xf704e6d857322f598b1ea1ce721f67f38cfdd2f8901df44819eef93b9e57c61d</code></td></tr>
+            <tr><th scope="row">Withdraw</th><td><code>0xcbd07b972634c71f7e117b28ddaa1431d1dc0a1512987489e99efed8ad9a93bb</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section aria-labelledby="digest-calculator" class="docs-section">
+      <div class="docs-heading"><h2 id="digest-calculator">Digest calculator</h2><a class="docs-heading-anchor" href="#digest-calculator" aria-label="Link to section: Digest calculator">#</a></div>
+      <p>Change a field to see the digest change. The calculator uses the same code as the site (<code>veriq-core.js</code>). Fields are ABI-encoded as 32-byte words in type-string order, after the type hash.</p>
+      <div class="docs-panel docs-digest">
+        <div class="docs-panel-head"><span>Digest calculator</span><span class="docs-muted">Prefilled with test fixture values</span></div>
+        <form class="docs-widget-body" novalidate="">
+          <label>Digest kind<select name="kind">
+            <option value="binding">Binding</option>
+            <option value="unbind">Unbind</option>
+            <option value="proof" selected="">Proof</option>
+            <option value="transfer">Transfer</option>
+            <option value="withdraw">Withdraw</option>
+          </select></label>
+          <div class="docs-form-grid" data-fields=""></div>
+          <div data-output="" aria-live="polite">
+            <p class="docs-muted">Proof digest of the test fixture:</p>
+            <pre class="docs-pre" tabindex="0"><code><span class="docs-token-number">0x0d18c813e6522e5090213df9d2db5b1db26d7a3edf851c050b9e88e53f10dda4</span></code></pre>
+          </div>
+        </form>
+      </div>
+    </section>
+    <section aria-labelledby="field-rules" class="docs-section">
+      <div class="docs-heading"><h2 id="field-rules">Field rules</h2><a class="docs-heading-anchor" href="#field-rules" aria-label="Link to section: Field rules">#</a></div>
+      <ul>
+        <li><code>asset</code> is <code>address(0)</code> for ETH, otherwise the token contract.</li>
+        <li>Times are Unix seconds.</li>
+        <li>Transfer, Withdraw and Unbind: when the transaction runs, <code>expiresAt</code> must not have passed and must be at most one day after the block time. These digests have no start time, so a signature with a later expiry becomes usable once it is within a day of it.</li>
+        <li>Proof: <code>issuedAt</code> at most 10 minutes after the block time, <code>expiresAt</code> after <code>issuedAt</code> and at most one day later, and not yet passed.</li>
+        <li>Unbind: <code>next</code> is the identity that replaces the current one (<code>rotate</code>), or 32 zero bytes (<code>revoke</code>).</li>
+        <li>The registry nonce is per wallet and shared by bindings, unbinds, proofs and transfers. The vault nonce is per identity.</li>
+        <li>Binding uses the wallet's current nonce, <code>nonces(wallet)</code>, and registering consumes it, so a binding signature works once.</li>
+        <li>Every accepted signature consumes its nonce, and nonces only increase, so a signature cannot be replayed.</li>
+      </ul>
+    </section>
+    <section aria-labelledby="not-eip-712" class="docs-section">
+      <div class="docs-heading"><h2 id="not-eip-712">Not EIP-712</h2><a class="docs-heading-anchor" href="#not-eip-712" aria-label="Link to section: Not EIP-712">#</a></div>
+      <p>The digests look like EIP-712 struct hashes, but there is no EIP-712 domain separator and no <code>0x1901</code> prefix. Your wallet never sees them and cannot display them. Only the ML-DSA-44 key signs them, inside the page.</p>
+    </section>
+    <section aria-labelledby="test-vectors" class="docs-section">
+      <div class="docs-heading"><h2 id="test-vectors">Test vectors</h2><a class="docs-heading-anchor" href="#test-vectors" aria-label="Link to section: Test vectors">#</a></div>
+      <p>Computed with <code>src/lib/core.js</code> for the test fixture identity <code>0xa84a0ac8342f…</code>, chain ID 4663, registry <code>0x2222222222222222222222222222222222222222</code>, vault <code>0x3333333333333333333333333333333333333333</code>, wallet <code>0x1111111111111111111111111111111111111111</code> and recipient <code>0x4444444444444444444444444444444444444444</code>. These are placeholder addresses.</p>
+      <div class="docs-table-wrap" tabindex="0">
+        <table>
+          <thead>
+            <tr><th scope="col">Kind</th><th scope="col">Other fields</th><th scope="col">Digest</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Binding</th><td>nonce 0</td><td><code>0xd0cd5733691412c5270ffd0ffe3c9dfa2909172f03ce8ea498aa574b820325d6</code></td></tr>
+            <tr><th scope="row">Unbind</th><td>next 0 (revoke), nonce 3, expiresAt 1765303600</td><td><code>0x0a01432a9c0f90a39e78b2d268574ed0b454e8cc0b2bdf51ed55f8f819fb637f</code></td></tr>
+            <tr><th scope="row">Proof</th><td>nonce 0, issuedAt 1765300000, expiresAt 1765300300</td><td><code>0x0d18c813e6522e5090213df9d2db5b1db26d7a3edf851c050b9e88e53f10dda4</code></td></tr>
+            <tr><th scope="row">Transfer</th><td>ETH, amount 10000000000000000, nonce 1, expiresAt 1765303600</td><td><code>0x19e711aa2ff14fd1404c91521ebf640587822d830f0653215d5f579d3bc0e2fd</code></td></tr>
+            <tr><th scope="row">Withdraw</th><td>ETH, amount 50000000000000000, nonce 0, expiresAt 1765303600</td><td><code>0x0900a9dce2fb21699f833906d1ffad43dd2666df0f1b8fbf6d2402274bf15299</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <nav class="docs-pagination" aria-label="Continue reading">
+      <a href="/docs/cryptography/identity-address"><span>← Previous</span><strong>Identity address</strong></a><a href="/docs/contracts"><span>Next →</span><strong>Contracts overview</strong></a>
+    </nav>
+  </main>
+</div>

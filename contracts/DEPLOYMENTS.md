@@ -1,0 +1,126 @@
+# Deployments
+
+> **CYIN:** the site uses the verifier, registry and vault below unchanged. The token bond (`VeriqBond`) holds the Veriq Protocol token, so CYIN does not use it until a CYIN token and its own bond exist (`contracts/deployments.json` pins no bond).
+
+The three contracts have the same addresses on every network that has the standard CREATE2 deployment proxy (`0x4e59b44847b379578588920ca78fbf26c0b4956c`), because each address depends only on the proxy, the salt `keccak256("veriq-protocol/v1")` and the init code. See [the README](../README.md#smart-contracts) for how the addresses are derived.
+
+| Network | Chain ID | Status |
+|---|---|---|
+| Robinhood Chain | 4663 | Deployed on December 10, 2026, source verified |
+| Robinhood Chain Testnet | 46630 | Deployed on December 10, 2026, source verified, tested end to end |
+
+On both networks the runtime code at each address is byte-for-byte the same. The contracts have not had an external audit. Testnet ETH has no value.
+
+### Token bond (`VeriqBond`)
+
+A fourth contract, added on December 14, 2026, after an [internal review](../audit/bond-review.md). It holds the project token (`0x66C090e327A147122B36A83F729c03E3418EFeaC`), which exists on Robinhood Chain mainnet only, so it is deployed there only. It was deployed on December 14, 2026 at `0xd47baca8c25aead7aa2c232bf3c20384183d6bc0`, the address predicted from the same proxy and salt; see [Token bond on Robinhood Chain](#token-bond-on-robinhood-chain-4663) below.
+
+## Source
+
+The deployed source is `contracts/src` as of commit `d8517fa` ("Fix the internal security review's findings before deployment"), the last commit that changed `contracts/src`. It is unchanged at `HEAD`. The verification inputs are the solc standard JSON files `contracts/out/<Contract>.input.json` (added in `8dbe789`, unchanged since); the sources they contain are identical to the files in `contracts/src`.
+
+## Robinhood Chain Testnet (46630)
+
+Deployed on December 10, 2026, between 14:45:26 and 14:45:29 UTC, from `0x1DAC3Ad98Dfa6fC925470CC964c8798BB3768a9C`. That address paid the gas and holds no rights over the contracts, which have no owner, admin key or upgrade path. Anyone sending the same init code through the proxy gets the same contracts at the same addresses.
+
+| Contract | Address | Block | Runtime size | Code hash (keccak256) | Deployment transaction |
+|---|---|---|---|---|---|
+| `MLDSA44Verifier` | [`0xa11dc29f0ad03c5270ccdbd562b5fd950ea8a832`](https://explorer.testnet.chain.robinhood.com/address/0xa11dc29f0ad03c5270ccdbd562b5fd950ea8a832) | 163407912 | 14,787 bytes | `0x9f028095dbb82bcff6d5da9039433785f8f18023da45b699f52187103c7c5ee6` | [`0x6c48a1ba…de0f39`](https://explorer.testnet.chain.robinhood.com/tx/0x6c48a1ba1de32be99375fb3b2e5ba4f311c495c8720048aeea768d77bcde0f39) |
+| `VeriqRegistry` | [`0x0c66a3312d3db14fbffbd2d08f1a9cd487760e5a`](https://explorer.testnet.chain.robinhood.com/address/0x0c66a3312d3db14fbffbd2d08f1a9cd487760e5a) | 163407921 | 9,142 bytes | `0xeceb4a55b1eb11463381a970724cace66a6403e794bb38755a781bf859bc8ff7` | [`0x2194ed21…2f449183`](https://explorer.testnet.chain.robinhood.com/tx/0x2194ed219546b7e1499899b36c9f232dd40869ac44a560a5d32084bd2f449183) |
+| `VeriqVault` | [`0x57f5601c7ebf1a6717e01179132fff7f057ef10b`](https://explorer.testnet.chain.robinhood.com/address/0x57f5601c7ebf1a6717e01179132fff7f057ef10b) | 163407925 | 3,342 bytes | `0x7f127fde44bb8ed79946caefd78f67cde5ce36946105b5355f59f230ec3dfe39` | [`0x635279bd…aa461d6c2`](https://explorer.testnet.chain.robinhood.com/tx/0x635279bd1c68df0e95e2f3f00291dad0a489dc27bd75c300db61871aa461d6c2) |
+
+### Checks after deployment
+
+- **Addresses.** Before each transaction, an `eth_call` through the proxy returned the address in `src/lib/deployments.gen.json`.
+- **Bytecode.** The verifier's runtime code on-chain is byte-for-byte identical to `deployedBytecode` in `contracts/out/MLDSA44Verifier.json`. The registry's and the vault's runtime code differ from `contracts/out` only in the slots of the immutable `verifier` address, which the compiler leaves as zeros and the constructor fills in with `0xa11dc29f…a832`.
+- **Source verification.** All three contracts are verified on the [testnet explorer](https://explorer.testnet.chain.robinhood.com/address/0x0c66a3312d3db14fbffbd2d08f1a9cd487760e5a?tab=contract) and on [Sourcify](https://repo.sourcify.dev/46630/0x0c66a3312d3db14fbffbd2d08f1a9cd487760e5a), from the solc standard JSON input in `contracts/out/<Contract>.input.json`, which `contracts/compile.mjs` writes next to each artifact (CI checks that a fresh compile gives the same files). Both report a partial match, which is expected: the build turns off the metadata hash (`bytecodeHash: "none"`, `appendCBOR: false`) so that the bytecode depends only on the source and the settings. The creation code and the runtime code both match.
+
+### End-to-end run
+
+Right after deployment, a script using the site's own library (`src/lib/core.js`) ran every write path against the live contracts with a fresh ML-DSA-44 key. Each signature was checked on-chain by `MLDSA44Verifier`.
+
+| Step | Gas used | Transaction |
+|---|---|---|
+| `register`: bind the identity `veriq:v1:ml-dsa-44:68e48cf0…7ed69` to the wallet | 5,353,436 | [`0xe19b6a2d…4c7a6d`](https://explorer.testnet.chain.robinhood.com/tx/0xe19b6a2d6ec307682aeaeac448ee4bc666d8bd261d13718a4325257f634c7a6d) |
+| `publishProof`: publish a signed, time-limited proof | 4,521,239 | [`0xe96db6bc…e2d`](https://explorer.testnet.chain.robinhood.com/tx/0xe96db6bcf10a2ee127ff4fe8812002b22928ca29f2c27156d9fb17a67caadd2d) |
+| `deposit`: 0.00001 ETH into the identity's vault | 68,575 | [`0xb0a66b8a…be4bc6`](https://explorer.testnet.chain.robinhood.com/tx/0xb0a66b8a9460f4b70815d77cb5cea700711d43f97dedbe72b40caef57dfe4bc6) |
+| `withdraw`: 0.000005 ETH, authorized by an ML-DSA-44 signature | 4,333,693 | [`0x4c75e242…1c9b3a`](https://explorer.testnet.chain.robinhood.com/tx/0x4c75e2423c762f1f4c351280ac61b3dbdb6bdbf5d59d02e92f6774462b1c9b3a) |
+
+After each step the script read the state back (`identityOf`, `publicKeyOf`, `walletOf`, `proofsOf`, `balanceOf`, `nonceOf`) and found the expected values. With `eth_call`, which spends no gas, it also checked that the contracts reject each of these:
+
+| Attempt | Result |
+|---|---|
+| Registering with a signature from a different key | Reverted with `InvalidSignature()` |
+| Replaying the same registration | Reverted with `AlreadyRegistered()` |
+| Publishing a proof signed by a different key | Reverted with `InvalidSignature()` |
+| Withdrawing with a different public key and its signature | Reverted with `WrongKey()` |
+| Withdrawing a larger amount than the one signed | Reverted with `InvalidSignature()` |
+| Replaying the same withdrawal | Reverted with `InvalidSignature()`, because the nonce has moved on |
+
+The remaining 0.000005 test ETH stays in the vault.
+
+## Robinhood Chain (4663)
+
+Deployed on December 10, 2026, between 15:22:50 and 15:22:53 UTC, from `0x1DAC3Ad98Dfa6fC925470CC964c8798BB3768a9C`, the same address that deployed on the testnet. It holds no rights over the contracts. The three transactions cost 0.00012474 ETH in total, at a gas price of about 0.0205 gwei.
+
+| Contract | Address | Block | Gas used | Deployment transaction |
+|---|---|---|---|---|
+| `MLDSA44Verifier` | [`0xa11dc29f0ad03c5270ccdbd562b5fd950ea8a832`](https://robinhoodchain.blockscout.com/address/0xa11dc29f0ad03c5270ccdbd562b5fd950ea8a832?tab=contract) | 134805431 | 3,230,350 | [`0xf8dbd52a…69dae9`](https://robinhoodchain.blockscout.com/tx/0xf8dbd52ad94d018550891592fda526bc8abf52154bfa7f3bbd0d2b6ab469dae9) |
+| `VeriqRegistry` | [`0x0c66a3312d3db14fbffbd2d08f1a9cd487760e5a`](https://robinhoodchain.blockscout.com/address/0x0c66a3312d3db14fbffbd2d08f1a9cd487760e5a?tab=contract) | 134805443 | 2,035,538 | [`0xedabbd7f…ab85f8`](https://robinhoodchain.blockscout.com/tx/0xedabbd7f6ce10910da5e1efd51243f186729aa709e9aa2a4a5963128c5ab85f8) |
+| `VeriqVault` | [`0x57f5601c7ebf1a6717e01179132fff7f057ef10b`](https://robinhoodchain.blockscout.com/address/0x57f5601c7ebf1a6717e01179132fff7f057ef10b?tab=contract) | 134805455 | 801,287 | [`0xd4626aed…b083a8`](https://robinhoodchain.blockscout.com/tx/0xd4626aed64e876a7fce77ea13870558fed424962a5010beb98a4ef5a94b083a8) |
+
+### Checks after deployment
+
+- **Addresses.** Before each transaction, an `eth_call` through the proxy returned the address in `src/lib/deployments.gen.json`.
+- **Bytecode.** The runtime code of all three contracts has the same size and code hash as on the testnet (see the table above), so it matches `contracts/out` in the same way.
+- **Source verification.** All three contracts are verified on [Sourcify](https://repo.sourcify.dev/4663/0x0c66a3312d3db14fbffbd2d08f1a9cd487760e5a) from the same `contracts/out/<Contract>.input.json`, with the creation code and the runtime code both matching, and the [explorer](https://robinhoodchain.blockscout.com/address/0x0c66a3312d3db14fbffbd2d08f1a9cd487760e5a?tab=contract) shows them as verified (partial match, for the reason given above).
+
+### Checks of behaviour, without transactions
+
+No transaction was sent on mainnet after deployment. With `eth_call` and `eth_estimateGas`, which change nothing and cost nothing, a script using the site's own library checked the live contracts with a fresh ML-DSA-44 key:
+
+| Check | Result |
+|---|---|
+| `VeriqRegistry.verifier()` and `VeriqVault.verifier()` | Both return `0xa11dc29f…a832` |
+| `MLDSA44Verifier.verify` with a valid signature | `true` |
+| The same signature with one bit flipped, or over a changed message | `false` |
+| `register` from the wallet the binding signature names | Succeeds (estimated at about 5.4 million gas; the exact figure varies with the signature) |
+| `register` with a signature from a different key | Reverted with `InvalidSignature()` |
+| `register` with a signature made for the testnet (chain ID 46630) | Reverted with `InvalidSignature()` |
+| `register` sent from a different wallet | Reverted with `InvalidSignature()` |
+| `deposit` of 0.00001 ETH to an identity | Succeeds |
+
+The full write path (register, publish a proof, deposit and withdraw) ran with real transactions on the testnet, against the same code; see above.
+
+## Token bond on Robinhood Chain (4663)
+
+Deployed on December 14, 2026 at 11:01:49 UTC, through the same proxy and salt, by a wallet that paid the gas and holds no rights over the contract. `VeriqBond` has no owner, admin key or upgrade path. Anyone sending the same init code through the proxy gets the same contract at the same address. It is not deployed on the testnet, because the token it holds exists on mainnet only.
+
+| Contract | Address | Block | Gas used | Runtime size | Code hash (keccak256) | Deployment transaction |
+|---|---|---|---|---|---|---|
+| `VeriqBond` | [`0xd47baca8c25aead7aa2c232bf3c20384183d6bc0`](https://robinhoodchain.blockscout.com/address/0xd47baca8c25aead7aa2c232bf3c20384183d6bc0?tab=contract) | 137799909 | 1,129,041 | 4,844 bytes | `0x7da915aba2b689fc6743e6f4cb1020a3bed98cf2dde92e464819c8adb8a2e83c` | [`0xbac7a320…1fcc46`](https://robinhoodchain.blockscout.com/tx/0xbac7a320781e01be89d7b8332497b246a3fe57ce3908369acfecce0ae71fcc46) |
+
+The transaction cost 0.0000226 ETH, at a gas price of about 0.0200 gwei.
+
+### Checks after deployment
+
+- **Init code.** The transaction's input is the salt `keccak256("veriq-protocol/v1")` followed by `bytecode` from `contracts/out/VeriqBond.json` and the constructor arguments: the verifier `0xa11dc29f…a832`, the registry `0x0c66a331…0e5a` and the token `0x66C090e3…EFeaC`. It is byte-for-byte the init code in `src/lib/deployments.gen.json`.
+- **Bytecode.** The runtime code on-chain has the same length as `deployedBytecode` in `contracts/out/VeriqBond.json` and differs from it only in eight 20-byte immutable slots, which the compiler leaves as zeros. The constructor filled them with the verifier, the registry and the token above, and `verifier()`, `registry()` and `token()` return the same three addresses.
+- **Source verification.** Verified on [Sourcify](https://repo.sourcify.dev/4663/0xd47baca8c25aead7aa2c232bf3c20384183d6bc0) from `contracts/out/VeriqBond.input.json` (solc 0.8.39, via-IR, 200 runs, Shanghai), with the deployment transaction: the creation code and the runtime code both match.
+- **Pinned.** `contracts/deployments.json` holds the address, so a build whose compiled bond would land elsewhere stops.
+
+### Checks of behaviour, without transactions
+
+No transaction was sent to the bond after deployment. With `eth_call`, which changes nothing and costs nothing:
+
+| Check | Result |
+|---|---|
+| `MIN_AMOUNT()`, `MIN_LOCK()`, `MAX_LOCK()` | 1 token (10^18), 1 day, 730 days |
+| `bondCount()`, `totalBonded()` | 0, 0 |
+| `bond` of 1 token for 30 days from a wallet with no registered identity | Reverted with `NotRegistered()` |
+| `release` of bond #0 before any bond exists | Reverted with `UnknownBond()` |
+| `bondAt(0)` | Reverted with `UnknownBond()` |
+| `bondedOf`, `bondCountOf` for an identity with no bonds | 0, 0 |
+| `bondsOf(identity, 0, 2^256 - 1)` | An empty list, without overflowing |
+
+The full bond and release path ran in the browser against a local fork of Robinhood Chain mainnet with this init code before deployment, and on a local chain in `npm run test:bond` (88 checks, `-- --real` with real ML-DSA-44 signatures).

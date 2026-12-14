@@ -1,0 +1,53 @@
+<!--{"route": "/deploy", "title": "Contracts and deployment status | {{BRAND}}", "description": "The {{SHORT}} verifier, registry and vault contracts: deployed on {{SCAN_NET}} and its testnet at fixed CREATE2 addresses, with no owner or admin key.", "css": ["deploy.css"], "js": ["deploy-data.js", "veriq-core.js", "deploy.js"], "floating": true}-->
+<main class="deploy-page" id="main">
+  <header class="deploy-head">
+    <p class="pq-eyebrow"><i></i>Contracts on <span data-network-name>{{SCAN_NET}}</span></p>
+    <h1>Contracts and deployment status</h1>
+    <p>
+      The three {{BRAND}} contracts were deployed on {{SCAN_NET}} and its testnet on December 10, 2026. Each one has a fixed CREATE2 address, the same on both
+      networks. There is no owner, no admin key and no upgrade path.<!--if:token--> A fourth contract, the token bond, locks {{TOKEN_TICKER}} under a registered
+      identity. It was added later, has the same rules (no owner, admin or upgrade path) and is listed on {{SCAN_NET}} mainnet only, because the token exists
+      there only.<!--endif:token--><!--if:repo--> Transactions, blocks and checks are in the
+      <a href="{{REPO_URL}}/blob/main/contracts/DEPLOYMENTS.md" target="_blank" rel="noopener noreferrer">deployment record</a>.<!--endif:repo-->
+    </p>
+    <p>
+      An address depends only on the contract’s code, the standard CREATE2 deployment proxy and a fixed salt, so anyone who sends the same code gets the same
+      contracts. The status below is read from the network you are on.
+    </p>
+  </header>
+
+  <section class="deploy-list" aria-labelledby="deploy-list-title">
+    <div class="deploy-list-head">
+      <h2 id="deploy-list-title">Status</h2>
+      <span class="deploy-net" data-deploy="net">Reading {{SCAN_NET}}…</span>
+    </div>
+    <!--if:testnet--><div class="deploy-network">
+      {{NETWORK_SWITCH}}
+      <p>Try the contracts on the testnet first: its ETH has no value. The addresses are the same on both networks.</p>
+    </div><!--endif:testnet-->
+    <ol class="deploy-items" data-deploy="items"><li class="deploy-empty">Loading…</li></ol>
+    <p class="deploy-message" data-deploy="message" role="status"></p>
+  </section>
+
+  <section class="deploy-notes" aria-labelledby="deploy-notes-title">
+    <h2 id="deploy-notes-title">Checking the contracts</h2>
+    <ul>
+      <li>No one has audited these contracts. Deposit only what you can afford to lose.</li>
+      <li>
+        To check the code yourself: compile <!--if:repo--><a href="{{REPO_URL}}/tree/main/contracts/src" target="_blank" rel="noopener noreferrer"><code>contracts/src</code></a><!--else:repo--><code>contracts/src</code><!--endif:repo--> with the settings shown (or run <code>npm run contracts</code>), then compare the init code hash. The full specification is in
+        the <a href="/docs">documentation</a>.
+      </li>
+      <li>What has happened on the contracts so far (registrations, proofs, attested transfers, vault deposits and withdrawals) is counted live on the <a href="/stats">stats page</a>.</li>
+      <li>The site itself can be checked too: <a href="/integrity">Verify this site</a> lists the commit it was built from and the SHA-256 of every file it serves.</li>
+    </ul>
+    <dl class="deploy-facts" data-deploy="facts"></dl>
+    <details class="deploy-howto">
+      <summary>Deploying on a network where the contracts are missing</summary>
+      <p>Anyone can deploy the contracts, and the result is the same whoever pays. The site switches its on-chain features on as soon as the code is there.</p>
+      <ul>
+        <li>Deploy the verifier first. The registry and the vault both point at its address, so their buttons wait for it.<!--if:token--> The token bond points at the verifier, the registry and the {{TOKEN_TICKER}} contract, so it waits for the first two.<!--endif:token--></li>
+        <li>Your wallet pays the network fee. The estimated fee shown with each contract comes from the network right now.</li>
+      </ul>
+    </details>
+  </section>
+</main>

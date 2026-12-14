@@ -1,0 +1,128 @@
+<!--{"route": "/token", "title": "{{SHORT}} Token{{TOKEN_TITLE_STATE}} | {{BRAND}}", "description": "{{TOKEN_META_DESC}}", "css": ["scenes.css", "token.css"], "js": ["scene3d.js", "token.js"], "floating": true}-->
+<main class="token-page" id="main">
+  <section class="token-hero" aria-labelledby="token-title">
+    <div class="token-hero-copy">
+      <p class="pq-eyebrow"><i></i>Token · {{TOKEN_STATUS}}</p>
+      <h1 id="token-title">{{TOKEN_NAME}}</h1>
+      <p class="token-lead">
+        <!--if:token-->This is the only page where the {{SHORT}} token’s contract address is published. Before you buy, check any address you are given against
+        the one below, every character.{{TOKEN_TICKER_SENTENCE}} Nothing here is a price prediction or an offer.<!--else:token-->This page is where the {{SHORT}} token’s contract address and allocation will be published, with how to check them before you buy. Until an address
+        appears here, there is no {{SHORT}} token.{{TOKEN_TICKER_SENTENCE}} Nothing here is a price prediction or an offer.<!--endif:token-->
+      </p>
+      <div class="pq-actions">{{TOKEN_LINKS}}</div>
+      <p class="token-wallet-status" data-token="wallet-status" role="status"></p>
+      <dl class="scene-facts">
+        <div><dt>Ticker</dt><dd>{{TOKEN_TICKER}}</dd></div>
+        <div><dt>Standard</dt><dd>{{TOKEN_STANDARD}}</dd></div>
+        <div><dt>Status</dt><dd>{{TOKEN_STATUS}}</dd></div>
+      </dl>
+    </div>
+    <figure class="scene token-figure" data-scene="token" aria-label="Animated 3D coin">
+      <figcaption class="scene-bar"><span><i></i>Token</span><span data-readout>Spin 000°</span></figcaption>
+      <div class="scene-stage"></div>
+      <div class="scene-caption"><!--if:token--><span>Contract published</span><span>{{SCAN_NET}}</span><!--else:token--><span>Allocation to be announced</span><span>Allocation</span><!--endif:token--></div>
+    </figure>
+  </section>
+
+  <section class="token-grid" aria-label="Contract and network">
+    <article class="token-card">
+      <header class="token-card-head"><h2>Contract address</h2><span>{{TOKEN_STANDARD}}</span></header>
+      <div class="token-card-body">{{TOKEN_CONTRACT}}</div>
+    </article>
+    <article class="token-card">
+      <header class="token-card-head"><h2>Network</h2><span data-token="live">Live data</span></header>
+      <div class="token-card-body">{{TOKEN_NETWORK}}</div>
+    </article>
+  </section>
+
+  {{TOKEN_WALLET_HTML}}
+
+<!--if:token-->
+  <section class="pq-explain token-use" id="use" aria-labelledby="token-use-title">
+    <div class="pq-explain-head">
+      <div>
+        <p class="pq-eyebrow"><i></i>Utility</p>
+        <h2 id="token-use-title">Use {{TOKEN_TICKER}} with {{SHORT}}</h2>
+      </div>
+      <p>Three things {{TOKEN_TICKER}} does inside the protocol today, each through the same open contracts and the ML-DSA-44 key you create on the Identity page. None of them pays a return.</p>
+    </div>
+    <ol class="pq-steps" style="--steps: 3">
+      <li>
+        <span>01</span>
+        <h3>Hold it in a post-quantum vault</h3>
+        <p>Deposit {{TOKEN_TICKER}} to your identity’s vault. Only a signature from your ML-DSA-44 key, checked on-chain by the vault contract, can move it out again. Any wallet can submit that withdrawal and pay the gas.</p>
+        <p><a href="/vault/?asset=veriq">Deposit {{TOKEN_TICKER}} →</a></p>
+      </li>
+      <li>
+        <span>02</span>
+        <h3>Send it with an attested transfer</h3>
+        <p>A registered wallet can send {{TOKEN_TICKER}} through the registry. The contract checks your ML-DSA-44 signature before the tokens move, and the transfer is logged on-chain with that check.</p>
+        <p><a href="/wallet/?asset=veriq">Send {{TOKEN_TICKER}} →</a></p>
+      </li>
+      <li>
+        <span>03</span>
+        <h3>Bond it to your identity</h3>
+        <p>Lock {{TOKEN_TICKER}} under your registered identity for 30 days to 2 years. Anyone can read how much an identity has bonded and until when. After that date, only your ML-DSA-44 key releases it. <span data-token="bond-status" data-address="{{BOND_ADDRESS}}"></span></p>
+        <p><a href="/vault/?mode=bond">Bond {{TOKEN_TICKER}} →</a></p>
+      </li>
+    </ol>
+    <p class="token-disclaimer">
+      These contracts have had an internal review and no external audit yet. Keep the encrypted backup of your identity: only its key can withdraw from your vault or
+      release your bonds, and a lost key cannot be recovered. A bond cannot be released early. Try the vault and transfers on the testnet with ETH first. Nothing
+      here is a promise of value or an offer.
+    </p>
+  </section>
+<!--endif:token-->
+  <section class="pq-explain" aria-labelledby="token-supply">
+    <div class="pq-explain-head">
+      <div>
+        <p class="pq-eyebrow"><i></i>Tokenomics</p>
+        <h2 id="token-supply">Supply and allocation</h2>
+      </div>
+      <p><!--if:token-->Supply, decimals and the on-chain name are read from the contract on {{SCAN_NET}} each time this page loads.<!--else:token-->Figures come from the published configuration and, once the contract is live, from the chain itself.<!--endif:token--></p>
+    </div>
+    <div class="token-supply">
+      <dl class="token-supply-facts">
+        <div><dt>Total supply</dt><dd>{{TOKEN_SUPPLY}}</dd></div>
+        <div><dt>Decimals</dt><dd data-token="decimals">{{TOKEN_DECIMALS}}</dd></div>
+        <div><dt>On-chain name</dt><dd data-token="onchain-name"><span class="token-tba">After launch</span></dd></div>
+      </dl>
+      {{TOKEN_ALLOCATION_HTML}}
+    </div>
+  </section>
+
+  <section class="pq-explain" aria-labelledby="token-safety">
+    <div class="pq-explain-head">
+      <div>
+        <p class="pq-eyebrow"><i></i>Stay safe</p>
+        <h2 id="token-safety">Four checks before you buy</h2>
+      </div>
+      <p>Scams copy names and logos, not contract addresses. These checks take a minute.</p>
+    </div>
+    <ol class="pq-steps" style="--steps: 4">
+      <li>
+        <span>01</span>
+        <h3>Match the address</h3>
+        <p>The only {{SHORT}} contract is the one published on this page.<!--if:token--> Other tokens on {{SCAN_NET}} use the {{TOKEN_TICKER}} ticker, so a ticker proves nothing.<!--endif:token--> Compare every character, not only the first and last few.</p>
+      </li>
+      <li>
+        <span>02</span>
+        <h3>Confirm the network</h3>
+        <p>This page names {{SCAN_NET}} as the token’s network. A site or message asking you to switch to another network for it is not us.</p>
+      </li>
+      <li>
+        <span>03</span>
+        <h3>Keep your keys</h3>
+        <p>{{BRAND}} never asks for a seed phrase or private key, and never asks you to sign to “claim” or “unlock” tokens.</p>
+      </li>
+      <li>
+        <span>04</span>
+        <h3>Scan before you send</h3>
+        <p>Run any address through the <a href="/scanner">Scanner</a> to see its account type and quantum exposure first.</p>
+      </li>
+    </ol>
+    <p class="token-disclaimer">
+      Nothing on this page is financial advice. Digital assets are volatile and you can lose the full amount you put in. Check the rules that apply where you live.
+    </p>
+  </section>
+</main>

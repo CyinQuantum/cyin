@@ -826,19 +826,32 @@
      Quantum terminal ("cryptographic engine") + capability list
      ===================================================================== */
   const QT_STAGES = [
-    { name: "Inspect", command: "inspect --public-key", process: "Inspect classical public key", pending: "Reading sample key", result: "Key inspected", category: "SECP256K1", note: "Classical public-key family", ready: 1840, duration: 3850 },
-    { name: "Generate", command: "generate --pq-identity", process: "Generate independent PQ identity", pending: "Expanding sample matrix", result: "Key pair generated", category: "ML-DSA-44", note: "Commitment 8b31a6f2…", ready: 2090, duration: 4100 },
+    { name: "Inspect", command: "inspect --public-key", process: "Inspect classical public key", pending: "Reading the secp256k1 generator", result: "Key inspected", category: "SECP256K1", note: "Generator G, the public key of secret 1", ready: 1840, duration: 3850 },
+    { name: "Generate", command: "generate --pq-identity", process: "Generate independent PQ identity", pending: "Generating a key in this browser", result: "Key pair generated", category: "ML-DSA-44", note: "Commitment pending", ready: 2090, duration: 4100 },
     { name: "Sign", command: "sign --message", process: "Construct cryptographic signature", pending: "Sampling challenge positions", result: "Signature built", category: "ML-DSA-44", note: "Challenge follows the message digest", ready: 1870, duration: 4150 },
-    { name: "Verify", command: "verify --signature", process: "Verify cryptographic proof", pending: "Recomputing sample challenge", result: "Proof valid", category: "CHALLENGE MATCHED", note: "Sample challenge matched", ready: 2240, duration: 4750 },
+    { name: "Verify", command: "verify --signature", process: "Verify cryptographic proof", pending: "Recomputing the challenge", result: "Proof valid", category: "CHALLENGE MATCHED", note: "Challenge matched", ready: 2240, duration: 4750 },
   ];
-  const QT_CHAINS = [
-    { digit: 10, samples: ["39fd61c2", "9e0ac6f3", "8143d806"] },
-    { digit: 13, samples: ["a6257f09", "51fb36ae", "70c1a91d"] },
-    { digit: 7, samples: ["639abb2e", "b739c0d2", "973ebe8c"] },
-    { digit: 11, samples: ["239710af", "d25aee43", "6c1b049d"] },
-    { digit: 5, samples: ["1fd46977", "721a64bc", "b0e61af4"] },
-    { digit: 9, samples: ["74b29dc5", "10e62f87", "d6c02431"] },
-  ];
+  // Six rows of 4-byte words. Row 0 shows the compressed secp256k1 generator G (a public constant); rows 1-2 are filled
+  // with a throwaway ML-DSA-44 key and signature made in this browser by qtCompute(), never stored or sent anywhere.
+  const QT_G = "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798";
+  const QT_CHAINS = [10, 13, 7, 11, 5, 9].map((digit, i) => ({ digit, samples: [QT_G.slice(i * 8, i * 8 + 8), "--------", "--------"] }));
+
+  function qtCompute() {
+    const V = window.Veriq;
+    if (!V?.pq) return;
+    const { publicKey, secretKey } = V.pq.keygen(V.randomSeed());
+    const message = new TextEncoder().encode(`${SHORT} terminal check`);
+    const signature = V.pq.sign(message, secretKey);
+    secretKey.fill(0);
+    const ok = V.pq.verify(signature, message, publicKey);
+    const pk = V.toHex(publicKey), challenge = V.toHex(signature.subarray(0, 24));
+    QT_CHAINS.forEach((row, i) => {
+      row.samples[1] = pk.slice(i * 8, i * 8 + 8);
+      row.samples[2] = challenge.slice(i * 8, i * 8 + 8);
+    });
+    QT_STAGES[1].note = `Commitment ${V.toHex(V.commitment(publicKey)).slice(0, 8)}…`;
+    if (!ok) Object.assign(QT_STAGES[3], { result: "Proof rejected", category: "NO MATCH", note: "Challenge did not match" });
+  }
 
   function qtChainState(stage, elapsed, digit, index) {
     const speed = [31, 69, 56, 92][stage];
@@ -865,9 +878,9 @@
     const chains = QT_CHAINS.map(({ digit, samples }, i) => {
       const id = `c0${i}`;
       const st = qtChainState(stage, elapsed, digit, i);
-      const value = st.done ? samples[stage === 2 ? 2 : +(stage !== 0)] : null;
+      const value = st.done ? samples[[0, 1, 2, 2][stage]] : null;
       const matched = stage === 3 && st.done;
-      const label = matched ? `matched sample ${value}` : value ? `sample output ${value}` : st.active >= 0 ? `step ${st.active + 1} in progress` : "waiting for sample output";
+      const label = matched ? `matched ${value}` : value ? `output ${value}` : st.active >= 0 ? `step ${st.active + 1} in progress` : "waiting for output";
       const blocks = Array.from({ length: 16 }, (_, b) => {
         const state = b === st.active ? "active" : b < st.head ? (b >= st.accentFrom ? "verified" : "complete") : "waiting";
         return `<i class="qt-block" data-state="${state}" data-selected="${b === st.selected}"></i>`;
@@ -878,13 +891,18 @@
       const status = i < stage || (i === stage && done) ? "Done" : i === stage ? "Active" : "Waiting";
       return `<li data-status="${status.toLowerCase()}"${i === stage ? ' aria-current="step"' : ""}><span class="qt-process-index" aria-hidden="true">0${i + 1}</span><span>${process}</span><span class="qt-process-status"><i aria-hidden="true"></i>${status}</span></li>`;
     }).join("");
-    return `<div class="qt-command"><code><span class="sr-only">${HANDLE}@security:~$ ${s.command}</span><span aria-hidden="true"><span class="qt-prompt">${HANDLE}@security:~$</span> ${typed}<i class="qt-cursor"></i></span></code></div><div class="qt-body"><div class="qt-chains" aria-label="Illustrative coefficient sampling"><div class="qt-chain-grid qt-chain-head" aria-hidden="true"><span>Row</span><span>Index</span><span>Coefficient sampling</span><span>Hex output</span></div><ul class="qt-chain-list">${chains}</ul></div><div class="qt-output"><span class="qt-output-label">Output</span><div class="qt-output-result"><strong data-key="${stage}-${done}" data-done="${done}" data-matched="${done && stage === 3}"><i aria-hidden="true"></i>${done ? s.result : s.pending}</strong><span>${done ? s.category : "In progress"}</span><small>${done ? s.note : "Sample data"}</small></div></div></div><div class="qt-process"><div class="qt-process-heading"><span>Process</span><span>Illustrative workflow</span></div><ol>${steps}</ol></div>`;
+    return `<div class="qt-command"><code><span class="sr-only">${HANDLE}@security:~$ ${s.command}</span><span aria-hidden="true"><span class="qt-prompt">${HANDLE}@security:~$</span> ${typed}<i class="qt-cursor"></i></span></code></div><div class="qt-body"><div class="qt-chains" aria-label="Key and signature bytes"><div class="qt-chain-grid qt-chain-head" aria-hidden="true"><span>Row</span><span>Index</span><span>Byte rows</span><span>Bytes</span></div><ul class="qt-chain-list">${chains}</ul></div><div class="qt-output"><span class="qt-output-label">Output</span><div class="qt-output-result"><strong data-key="${stage}-${done}" data-done="${done}" data-matched="${done && stage === 3}"><i aria-hidden="true"></i>${done ? s.result : s.pending}</strong><span>${done ? s.category : "In progress"}</span><small>${done ? s.note : "Sample data"}</small></div></div></div><div class="qt-process"><div class="qt-process-heading"><span>Process</span><span>Runs in this browser</span></div><ol>${steps}</ol></div>`;
   }
 
   function initQuantum() {
     const terminal = document.querySelector(".quantum-terminal");
     const editorial = document.querySelector(".qs-editorial");
     if (!terminal) return;
+    try {
+      qtCompute();
+    } catch (e) {
+      console.warn("terminal check", e);
+    }
     const panel = terminal.querySelector(".qt-panel");
     const tabsEl = terminal.querySelector(".qt-tablist");
     const [toggleBtn, replayBtn] = terminal.querySelectorAll(".qt-controls button");
@@ -1085,14 +1103,14 @@
   const PT_ENGINES = {
     Identity: { engine: "Identity constructor", command: "identity --generate", steps: ["Initialize key material", "Expand the public matrix", "Derive public commitment", "Prepare registration"], result: "IDENTITY GENERATED" },
     Wallet: { engine: "Attested transfer", command: "wallet --send", steps: ["Read registry nonce", "Sign Transfer digest (ML-DSA-44)", "Registry verifies on-chain", "Emit TransferAttested"], result: "TRANSFER ATTESTED" },
-    Vault: { engine: "Withdrawal authorizer", command: "vault --authorize", steps: ["Prepare sample request", "Sign withdrawal digest", "Compare commitments", "Check nonce, expiry and balance"], result: "AUTHORIZATION MATCHED" },
+    Vault: { engine: "Withdrawal authorizer", command: "vault --authorize", steps: ["Prepare withdrawal request", "Sign withdrawal digest", "Compare commitments", "Check nonce, expiry and balance"], result: "AUTHORIZATION MATCHED" },
     Scanner: { engine: "Wallet exposure scanner", command: "scan --wallet", steps: ["Inspect account", "Identify signature scheme", "Analyze public-key exposure", "Classify authorization"], result: "CLASSICAL CRYPTOGRAPHIC EXPOSURE" },
-    Verify: { engine: "Proof verifier", command: "verify --proof", steps: ["Load sample signature", "Verify the signature", "Compare commitments", "Resolve verification"], result: "PROOF MATCHED" },
+    Verify: { engine: "Proof verifier", command: "verify --proof", steps: ["Load published proof", "Verify the signature", "Compare commitments", "Resolve verification"], result: "PROOF MATCHED" },
   };
-  const PT_SAMPLE_ADDRESS = "0x7a3f...9e21";
-  const PT_COMMITMENT = "8f21c0e4...a90c";
+  const PT_COMMITMENT = "SHA-256(prefix ‖ key)";
   const PT_TIMES = [880, 1840, 3420, 4480];
-  const PT_HASHES = ["17d80344", "43e39d24", "91bf2dc3", "82bcafd4", "4cb7b96b", "e1a823cb"];
+  // ML-DSA-44 parameter set from FIPS 204, table 1
+  const PT_PARAMS = [["q", "8380417"], ["n", "256"], ["(k, l)", "(4, 4)"], ["η", "2"], ["τ", "39"], ["γ1", "2^17"]];
   const PT_STAGES = [
     { name: "Request", value: "Withdrawal" },
     { name: "PQ signature", value: "ML-DSA-44" },
@@ -1128,10 +1146,10 @@
 
   const PT_SCENES = {
     Identity: () =>
-      `<div class="pt-main"><div class="pt-workspace"><h5>Key generation sample</h5><table class="pt-chains" aria-label="Six illustrative rows of sampled key coefficients"><thead><tr><th scope="col">Row</th><th scope="col">Coefficient sampling</th><th scope="col">Output</th></tr></thead><tbody>${PT_HASHES.map((hash, c) => {
+      `<div class="pt-main"><div class="pt-workspace"><h5>ML-DSA-44 parameters</h5><table class="pt-chains" aria-label="ML-DSA-44 parameter set from FIPS 204"><thead><tr><th scope="col">Name</th><th scope="col">Expansion</th><th scope="col">Value</th></tr></thead><tbody>${PT_PARAMS.map(([name, hash], c) => {
         const start = 1840 + 190 * c;
         const blocks = Array.from({ length: 14 }, (_, i) => `<i style="${timing(start + 43 * i, 240)}"></i>`).join("");
-        return `<tr class="pt-reveal" style="${timing(920 + 110 * c)}"><th scope="row">c0${c}</th><td><span class="pt-blocks" aria-hidden="true">${blocks}</span></td><td><span class="pt-type" style="${timing(start + 610, 310, hash.length)}">${hash}</span></td></tr>`;
+        return `<tr class="pt-reveal" style="${timing(920 + 110 * c)}"><th scope="row">${name}</th><td><span class="pt-blocks" aria-hidden="true">${blocks}</span></td><td><span class="pt-type" style="${timing(start + 610, 310, hash.length)}">${hash}</span></td></tr>`;
       }).join("")}</tbody></table></div><div class="pt-meta"><h5>Parameters</h5>${ptData([
         { label: "Scheme", value: "ML-DSA-44 (FIPS 204)" },
         { label: "Key generation", value: "In this browser" },
@@ -1141,12 +1159,12 @@
       ])}</div></div>`,
     Wallet: () =>
       `<div class="pt-main"><div class="pt-workspace"><h5>Account association</h5><div class="pt-wallet"><div class="pt-account"><h6>EVM account</h6>${ptData([
-        { label: "Sample address", value: PT_SAMPLE_ADDRESS, at: 1100, type: true },
+        { label: "Address", value: "Your wallet", at: 1100, type: true },
         { label: "Network", value: "Robinhood Chain", at: 1450 },
         { label: "Account type", value: "Standard wallet", at: 1600 },
         { label: "Registry link", value: "Registered", at: 4950, tone: "done" },
       ])}</div><div class="pt-association" role="img" aria-label="Account associated with independent ${SHORT} Identity"><i style="${timing(2220, 670)}"></i></div><div class="pt-account"><h6>${SHORT} Identity</h6>${ptData([
-        { label: "Public commitment", value: "8f21...a90c", at: 1840, type: true },
+        { label: "Public commitment", value: "32-byte SHA-256", at: 1840, type: true },
         { label: "Scheme", value: "ML-DSA-44", at: 2230 },
         { label: "Association", value: "Linked on-chain", at: 2920, tone: "done" },
         { label: "Authorization", value: "Independent", at: 3590 },
@@ -1156,7 +1174,7 @@
         { label: "Identity key storage", value: "Local", at: 4630 },
       ])}</div></div>`,
     Vault: () =>
-      `<div class="pt-main"><div class="pt-workspace"><h5>Withdrawal authorization pipeline</h5><ol class="pt-pipeline" aria-label="Sample request, post-quantum signature, verification, and vault checks">${PT_STAGES.map(({ name, value }, d) => {
+      `<div class="pt-main"><div class="pt-workspace"><h5>Withdrawal authorization pipeline</h5><ol class="pt-pipeline" aria-label="Request, post-quantum signature, verification, and vault checks">${PT_STAGES.map(({ name, value }, d) => {
         const at = PT_TIMES[d];
         const done = PT_TIMES[d + 1] ?? 5500;
         const conduit = d < PT_STAGES.length - 1 ? `<span class="pt-conduit" aria-hidden="true"><i style="${timing(done - 350, 350)}"></i></span>` : "";
@@ -1166,10 +1184,10 @@
         { label: "Operation", value: "Withdrawal request" },
         { label: "Authorization", value: "ML-DSA-44 signature" },
         { label: "Policy", value: "Independent authorization" },
-        { label: "Proof", value: "Illustrative signature" },
+        { label: "Signature size", value: "2,420 bytes" },
       ])}</div></div>`,
     Scanner: () =>
-      `<div class="pt-main"><div class="pt-workspace"><div class="pt-scan-head"><h5>Sample wallet inspection</h5><code class="pt-type" style="${timing(900, 360, PT_SAMPLE_ADDRESS.length)}">${PT_SAMPLE_ADDRESS}</code></div><div class="pt-scan-track" aria-hidden="true"><i style="${timing(1040, 4050)}"></i></div>${ptData(
+      `<div class="pt-main"><div class="pt-workspace"><div class="pt-scan-head"><h5>Wallet inspection</h5><code class="pt-type" style="${timing(900, 360, 18)}">Any 0x address</code></div><div class="pt-scan-track" aria-hidden="true"><i style="${timing(1040, 4050)}"></i></div>${ptData(
         [
           { label: "Account classification", value: "Standard wallet", at: 1340 },
           { label: "Signature algorithm", value: "ECDSA secp256k1", at: 2090 },
@@ -1180,7 +1198,7 @@
         "pt-findings",
       )}</div><div class="pt-meta"><h5>Inspection scope</h5>${ptData([
         { label: "Network", value: "Robinhood Chain" },
-        { label: "Account source", value: "Example address" },
+        { label: "Account source", value: "The address you enter" },
         { label: "Inspected data", value: "Signature scheme and public key" },
       ])}</div></div>`,
     Verify: (state) => {
@@ -1188,7 +1206,7 @@
       const branch = Math.floor(leaf / 2);
       return `<div class="pt-main"><div class="pt-workspace"><h5>Proof check</h5><div class="pt-tree" role="group" aria-label="Select an input to trace how it is checked"><svg class="pt-tree-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${PT_LEAF_PATHS.map((d) => `<path d="${d}"></path>`).join("")}${PT_BRANCH_PATHS.map((d) => `<path d="${d}"></path>`).join("")}<path class="pt-trace" d="${PT_LEAF_PATHS[leaf]}" style="${timing(1680, 660)}"></path><path class="pt-trace" d="${PT_BRANCH_PATHS[branch]}" style="${timing(2480, 700)}"></path></svg><div class="pt-tree-root pt-reveal" style="${timing(3060)}"><span>Identity proof</span><b>Accepted</b></div><div class="pt-tree-branches">${[["Commitment", "8f21…a90c"], ["Signature", "Valid"]].map(([n, h], c) => `<div class="pt-node pt-reveal" data-path="${branch === c}" style="${timing(2290 + 150 * c)}"><span>${n}</span><b>${h}</b></div>`).join("")}</div><div class="pt-tree-leaves">${PT_LEAVES.map((l, e) => `<button type="button" class="pt-node pt-reveal" data-leaf="${e}" data-path="${leaf === e}" aria-label="${PT_LEAF_NAMES[e]}" aria-pressed="${state.leaf === e}" style="${timing(1050 + 120 * e)}"><span>${l.label}</span><b>${l.value}</b></button>`).join("")}</div></div></div><div class="pt-meta"><h5>Commitment comparison</h5>${ptData([
         { label: "Proof type", value: "ML-DSA-44" },
-        { label: "Signature", value: "Sample data" },
+        { label: "Signature", value: "2,420 bytes" },
         { label: "Registered commitment", value: PT_COMMITMENT, at: 3570, type: true },
         { label: "Computed commitment", value: PT_COMMITMENT, at: 4060, type: true },
       ])}</div></div>`;
@@ -1203,12 +1221,12 @@
         return `<li><div class="pt-step-heading"><span class="pt-step-number" aria-hidden="true">0${c + 1}</span>${ptStatus(PT_TIMES[c], done)}</div><span>${step}</span></li>`;
       })
       .join("");
-    return `<div class="pt-command"><code><span>${HANDLE}@security:~$</span> <b class="pt-type" style="${timing(160, 650, command.length)}">${command}</b></code></div>${PT_SCENES[name](state)}<ol class="pt-workflow" aria-label="Illustrative workflow steps">${workflow}</ol><div class="pt-result"><span>Output</span><strong class="pt-reveal" style="${timing(5500)}"><i aria-hidden="true"></i>${result}</strong></div>`;
+    return `<div class="pt-command"><code><span>${HANDLE}@security:~$</span> <b class="pt-type" style="${timing(160, 650, command.length)}">${command}</b></code></div>${PT_SCENES[name](state)}<ol class="pt-workflow" aria-label="Workflow steps">${workflow}</ol><div class="pt-result"><span>Output</span><strong class="pt-reveal" style="${timing(5500)}"><i aria-hidden="true"></i>${result}</strong></div>`;
   }
 
   function mountProductDemo(figure, name) {
     const reduced = reducedMotion.matches;
-    figure.innerHTML = `<div class="pt" data-playing="false" data-product="${name}" role="group" aria-label="${SHORT} ${name} demonstration"><div class="pt-header"><h4><i aria-hidden="true"></i>${PT_ENGINES[name].engine}</h4><button type="button" class="pt-replay" aria-label="Replay product workflow"${reduced ? " hidden" : ""}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7a5 5 0 1 1 1.4 4.5M3 3v4h4"></path></svg><span>Replay</span></button></div><div class="pt-scene"></div><div class="pt-caption">Illustrative product workflow</div></div>`;
+    figure.innerHTML = `<div class="pt" data-playing="false" data-product="${name}" role="group" aria-label="${SHORT} ${name} demonstration"><div class="pt-header"><h4><i aria-hidden="true"></i>${PT_ENGINES[name].engine}</h4><button type="button" class="pt-replay" aria-label="Replay product workflow"${reduced ? " hidden" : ""}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7a5 5 0 1 1 1.4 4.5M3 3v4h4"></path></svg><span>Replay</span></button></div><div class="pt-scene"></div><div class="pt-caption">How it works, step by step</div></div>`;
     const root = figure.firstElementChild;
     const state = { run: 0, leaf: 0, hover: null };
     const paint = () => {

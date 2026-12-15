@@ -158,7 +158,7 @@ const cardHtml = (card) => `${head(`
         : `<div class="brand"><img src="${logoUri}" alt="" /><h1>${esc(brand)}</h1></div>
     <p class="tagline">${esc(tagline)}</p>`
     }
-    <p class="apps">${apps.map((a) => (card && card.app === a ? `<b>/${a}</b>` : `<span>/${a}</span>`)).join("")}</p>
+    <p class="apps">${apps.map((a) => (card && card.app === a ? `<b>${a}</b>` : `<span>${a}</span>`)).join("")}</p>
   </div>
   <figure class="fig" style="margin:0">
     <figcaption class="fig-bar"><span><i></i>Fig. 01 · ${esc(card ? card.fig : "Module lattice")}</span><span>3D</span></figcaption>

@@ -1,4 +1,4 @@
-<!--{"route": "/", "title": "{{BRAND}} \u2014 Post-Quantum Security Infrastructure", "description": "Post-quantum security infrastructure for Robinhood Chain. Create cryptographic identities, manage wallets, inspect exposure and verify post-quantum proofs.", "css": ["landing.css", "landing-sections.css"], "js": ["home.js"], "floating": false, "headerOver": "dark"}-->
+<!--{"route": "/", "title": "{{BRAND}} \u2014 Post-Quantum Security Infrastructure", "description": "Post-quantum security infrastructure for Robinhood Chain. Create cryptographic identities, manage wallets, inspect exposure and verify post-quantum proofs.", "css": ["landing.css", "landing-sections.css"], "js": ["veriq-core.js", "home.js"], "floating": false, "headerOver": "dark"}-->
 <main id="main" class="landing">
   <section class="hero scanner-hero hero--cinematic scheme-dark" aria-labelledby="postq-title">
     <div class="hero-backdrop" aria-hidden="true">
@@ -228,12 +228,12 @@
               ></code>
             </div>
             <div class="qt-body">
-              <div class="qt-chains" role="group" aria-label="Illustrative coefficient sampling">
+              <div class="qt-chains" role="group" aria-label="Key and signature bytes">
                 <div class="qt-chain-grid qt-chain-head" aria-hidden="true">
-                  <span>Row</span><span>Index</span><span>Coefficient sampling</span><span>Hex output</span>
+                  <span>Row</span><span>Index</span><span>Byte rows</span><span>Bytes</span>
                 </div>
                 <ul class="qt-chain-list">
-                  <li class="qt-chain-grid qt-chain" data-ready="false" data-matched="false" aria-label="Row c00, index a: waiting for sample output">
+                  <li class="qt-chain-grid qt-chain" data-ready="false" data-matched="false" aria-label="Row c00, index a: waiting for output">
                     <span class="qt-chain-id" aria-hidden="true">c00</span><span class="qt-chain-digit" aria-hidden="true">d=–</span
                     ><span class="qt-track" aria-hidden="true"
                       ><i class="qt-block" data-state="waiting" data-selected="false"></i><i class="qt-block" data-state="waiting" data-selected="false"></i
@@ -247,7 +247,7 @@
                       ><i class="qt-block" data-state="waiting" data-selected="false"></i></span
                     ><span class="qt-chain-value" aria-hidden="true">--------</span>
                   </li>
-                  <li class="qt-chain-grid qt-chain" data-ready="false" data-matched="false" aria-label="Row c01, index d: waiting for sample output">
+                  <li class="qt-chain-grid qt-chain" data-ready="false" data-matched="false" aria-label="Row c01, index d: waiting for output">
                     <span class="qt-chain-id" aria-hidden="true">c01</span><span class="qt-chain-digit" aria-hidden="true">d=–</span
                     ><span class="qt-track" aria-hidden="true"
                       ><i class="qt-block" data-state="waiting" data-selected="false"></i><i class="qt-block" data-state="waiting" data-selected="false"></i
@@ -261,7 +261,7 @@
                       ><i class="qt-block" data-state="waiting" data-selected="false"></i></span
                     ><span class="qt-chain-value" aria-hidden="true">--------</span>
                   </li>
-                  <li class="qt-chain-grid qt-chain" data-ready="false" data-matched="false" aria-label="Row c02, index 7: waiting for sample output">
+                  <li class="qt-chain-grid qt-chain" data-ready="false" data-matched="false" aria-label="Row c02, index 7: waiting for output">
                     <span class="qt-chain-id" aria-hidden="true">c02</span><span class="qt-chain-digit" aria-hidden="true">d=–</span
                     ><span class="qt-track" aria-hidden="true"
                       ><i class="qt-block" data-state="waiting" data-selected="false"></i><i class="qt-block" data-state="waiting" data-selected="false"></i
@@ -275,7 +275,7 @@
                       ><i class="qt-block" data-state="waiting" data-selected="false"></i></span
                     ><span class="qt-chain-value" aria-hidden="true">--------</span>
                   </li>
-                  <li class="qt-chain-grid qt-chain" data-ready="false" data-matched="false" aria-label="Row c03, index b: waiting for sample output">
+                  <li class="qt-chain-grid qt-chain" data-ready="false" data-matched="false" aria-label="Row c03, index b: waiting for output">
                     <span class="qt-chain-id" aria-hidden="true">c03</span><span class="qt-chain-digit" aria-hidden="true">d=–</span
                     ><span class="qt-track" aria-hidden="true"
                       ><i class="qt-block" data-state="waiting" data-selected="false"></i><i class="qt-block" data-state="waiting" data-selected="false"></i
@@ -289,7 +289,7 @@
                       ><i class="qt-block" data-state="waiting" data-selected="false"></i></span
                     ><span class="qt-chain-value" aria-hidden="true">--------</span>
                   </li>
-                  <li class="qt-chain-grid qt-chain" data-ready="false" data-matched="false" aria-label="Row c04, index 5: waiting for sample output">
+                  <li class="qt-chain-grid qt-chain" data-ready="false" data-matched="false" aria-label="Row c04, index 5: waiting for output">
                     <span class="qt-chain-id" aria-hidden="true">c04</span><span class="qt-chain-digit" aria-hidden="true">d=–</span
                     ><span class="qt-track" aria-hidden="true"
                       ><i class="qt-block" data-state="waiting" data-selected="false"></i><i class="qt-block" data-state="waiting" data-selected="false"></i
@@ -303,7 +303,7 @@
                       ><i class="qt-block" data-state="waiting" data-selected="false"></i></span
                     ><span class="qt-chain-value" aria-hidden="true">--------</span>
                   </li>
-                  <li class="qt-chain-grid qt-chain" data-ready="false" data-matched="false" aria-label="Row c05, index 9: waiting for sample output">
+                  <li class="qt-chain-grid qt-chain" data-ready="false" data-matched="false" aria-label="Row c05, index 9: waiting for output">
                     <span class="qt-chain-id" aria-hidden="true">c05</span><span class="qt-chain-digit" aria-hidden="true">d=–</span
                     ><span class="qt-track" aria-hidden="true"
                       ><i class="qt-block" data-state="waiting" data-selected="false"></i><i class="qt-block" data-state="waiting" data-selected="false"></i
@@ -322,13 +322,13 @@
               <div class="qt-output">
                 <span class="qt-output-label">Output</span>
                 <div class="qt-output-result">
-                  <strong data-done="false" data-matched="false"><i aria-hidden="true"></i>Reading sample key</strong><span>In progress</span
-                  ><small>Sample data</small>
+                  <strong data-done="false" data-matched="false"><i aria-hidden="true"></i>Reading the secp256k1 generator</strong><span>In progress</span
+                  ><small>Computed in this browser</small>
                 </div>
               </div>
             </div>
             <div class="qt-process">
-              <div class="qt-process-heading"><span>Process</span><span>Illustrative workflow</span></div>
+              <div class="qt-process-heading"><span>Process</span><span>Runs in this browser</span></div>
               <ol>
                 <li data-status="active" aria-current="step">
                   <span class="qt-process-index" aria-hidden="true">01</span><span>Inspect classical public key</span
@@ -388,18 +388,18 @@
                 </div>
                 <div class="pt-main">
                   <div class="pt-workspace">
-                    <h5>Key generation sample</h5>
-                    <table class="pt-chains" aria-label="Six illustrative rows of sampled key coefficients">
+                    <h5>ML-DSA-44 parameters</h5>
+                    <table class="pt-chains" aria-label="ML-DSA-44 parameter set from FIPS 204">
                       <thead>
                         <tr>
-                          <th scope="col">Row</th>
-                          <th scope="col">Coefficient sampling</th>
+                          <th scope="col">Name</th>
+                          <th scope="col">Expansion</th>
                           <th scope="col">Output</th>
                         </tr>
                       </thead>
                       <tbody>
                         <tr class="pt-reveal" style="--at: 920ms">
-                          <th scope="row">c00</th>
+                          <th scope="row">q</th>
                           <td>
                             <span class="pt-blocks" aria-hidden="true"
                               ><i style="--at: 1840ms; --duration: 240ms"></i><i style="--at: 1883ms; --duration: 240ms"></i
@@ -411,10 +411,10 @@
                               ><i style="--at: 2356ms; --duration: 240ms"></i><i style="--at: 2399ms; --duration: 240ms"></i
                             ></span>
                           </td>
-                          <td><span class="pt-type" style="--at: 2450ms; --duration: 310ms; --steps: 8">17d80344</span></td>
+                          <td><span class="pt-type" style="--at: 2450ms; --duration: 310ms; --steps: 7">8380417</span></td>
                         </tr>
                         <tr class="pt-reveal" style="--at: 1030ms">
-                          <th scope="row">c01</th>
+                          <th scope="row">n</th>
                           <td>
                             <span class="pt-blocks" aria-hidden="true"
                               ><i style="--at: 2030ms; --duration: 240ms"></i><i style="--at: 2073ms; --duration: 240ms"></i
@@ -426,10 +426,10 @@
                               ><i style="--at: 2546ms; --duration: 240ms"></i><i style="--at: 2589ms; --duration: 240ms"></i
                             ></span>
                           </td>
-                          <td><span class="pt-type" style="--at: 2640ms; --duration: 310ms; --steps: 8">43e39d24</span></td>
+                          <td><span class="pt-type" style="--at: 2640ms; --duration: 310ms; --steps: 3">256</span></td>
                         </tr>
                         <tr class="pt-reveal" style="--at: 1140ms">
-                          <th scope="row">c02</th>
+                          <th scope="row">(k, l)</th>
                           <td>
                             <span class="pt-blocks" aria-hidden="true"
                               ><i style="--at: 2220ms; --duration: 240ms"></i><i style="--at: 2263ms; --duration: 240ms"></i
@@ -441,10 +441,10 @@
                               ><i style="--at: 2736ms; --duration: 240ms"></i><i style="--at: 2779ms; --duration: 240ms"></i
                             ></span>
                           </td>
-                          <td><span class="pt-type" style="--at: 2830ms; --duration: 310ms; --steps: 8">91bf2dc3</span></td>
+                          <td><span class="pt-type" style="--at: 2830ms; --duration: 310ms; --steps: 6">(4, 4)</span></td>
                         </tr>
                         <tr class="pt-reveal" style="--at: 1250ms">
-                          <th scope="row">c03</th>
+                          <th scope="row">η</th>
                           <td>
                             <span class="pt-blocks" aria-hidden="true"
                               ><i style="--at: 2410ms; --duration: 240ms"></i><i style="--at: 2453ms; --duration: 240ms"></i
@@ -456,10 +456,10 @@
                               ><i style="--at: 2926ms; --duration: 240ms"></i><i style="--at: 2969ms; --duration: 240ms"></i
                             ></span>
                           </td>
-                          <td><span class="pt-type" style="--at: 3020ms; --duration: 310ms; --steps: 8">82bcafd4</span></td>
+                          <td><span class="pt-type" style="--at: 3020ms; --duration: 310ms; --steps: 1">2</span></td>
                         </tr>
                         <tr class="pt-reveal" style="--at: 1360ms">
-                          <th scope="row">c04</th>
+                          <th scope="row">τ</th>
                           <td>
                             <span class="pt-blocks" aria-hidden="true"
                               ><i style="--at: 2600ms; --duration: 240ms"></i><i style="--at: 2643ms; --duration: 240ms"></i
@@ -471,10 +471,10 @@
                               ><i style="--at: 3116ms; --duration: 240ms"></i><i style="--at: 3159ms; --duration: 240ms"></i
                             ></span>
                           </td>
-                          <td><span class="pt-type" style="--at: 3210ms; --duration: 310ms; --steps: 8">4cb7b96b</span></td>
+                          <td><span class="pt-type" style="--at: 3210ms; --duration: 310ms; --steps: 2">39</span></td>
                         </tr>
                         <tr class="pt-reveal" style="--at: 1470ms">
-                          <th scope="row">c05</th>
+                          <th scope="row">γ1</th>
                           <td>
                             <span class="pt-blocks" aria-hidden="true"
                               ><i style="--at: 2790ms; --duration: 240ms"></i><i style="--at: 2833ms; --duration: 240ms"></i
@@ -486,7 +486,7 @@
                               ><i style="--at: 3306ms; --duration: 240ms"></i><i style="--at: 3349ms; --duration: 240ms"></i
                             ></span>
                           </td>
-                          <td><span class="pt-type" style="--at: 3400ms; --duration: 310ms; --steps: 8">e1a823cb</span></td>
+                          <td><span class="pt-type" style="--at: 3400ms; --duration: 310ms; --steps: 4">2^17</span></td>
                         </tr>
                       </tbody>
                     </table>
@@ -512,12 +512,12 @@
                       </div>
                       <div style="--at: 3900ms">
                         <dt>Public commitment</dt>
-                        <dd class="pt-type" style="--at: 3900ms; --duration: 330ms; --steps: 15">8f21c0e4...a90c</dd>
+                        <dd class="pt-type" style="--at: 3900ms; --duration: 330ms; --steps: 22">SHA-256(prefix ‖ key)</dd>
                       </div>
                     </dl>
                   </div>
                 </div>
-                <ol class="pt-workflow" aria-label="Illustrative workflow steps">
+                <ol class="pt-workflow" aria-label="Workflow steps">
                   <li>
                     <div class="pt-step-heading">
                       <span class="pt-step-number" aria-hidden="true">01</span
@@ -563,7 +563,7 @@
                   <span>Output</span><strong class="pt-reveal" style="--at: 5500ms"><i aria-hidden="true"></i>IDENTITY GENERATED</strong>
                 </div>
               </div>
-              <div class="pt-caption">Illustrative product workflow</div>
+              <div class="pt-caption">How it works, step by step</div>
             </div>
           </div>
           <div class="product-information">

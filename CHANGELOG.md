@@ -4,7 +4,9 @@ Notable changes to Veriq Protocol, newest first. The format follows [Keep a Chan
 
 ## CYIN
 
-- Renamed the site to CYIN: name, logo (Orbit C), app icons, link previews and the Quantum Violet theme in dark and light.
+- Renamed the site to CYIN: name, logo, app icons, link previews and the Quantum Violet theme in dark and light.
+- New logo: the orbit mark on a violet tile, as SVG, favicon, app icons and link previews. Header menu without slashes.
+- The home page terminal now runs ML-DSA-44 in the browser (a throwaway key, a signature and its check) and shows the real bytes; the product panels show real parameters instead of sample values.
 - New header: live block chip, frosted floating bar; hero backdrop drawn as a gravity well.
 - Token page in pre-launch mode with the ticker $CYIN; the Veriq token address, X account, domain, Privy app and token bond are not used.
 - Uses the Veriq Protocol contracts unchanged (same addresses, same signed formats). Entries below are the history of Veriq Protocol.

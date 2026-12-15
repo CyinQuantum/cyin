@@ -20,14 +20,14 @@ const urlText = (s) => esc(s).replace(/\/+/g, "$&<wbr>").replace(/\./g, "<wbr>."
 const slug = config.brand.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const NAV = [
-  ["/identity", "/Identity"],
-  ["/wallet", "/Wallet"],
-  ["/vault", "/Vault"],
-  ["/scanner", "/Scanner"],
-  ["/verify", "/Verify"],
-  ["/monitor", "/Monitor"],
-  ["/token", "/Token"],
-  ["/docs", "/Docs"],
+  ["/identity", "Identity"],
+  ["/wallet", "Wallet"],
+  ["/vault", "Vault"],
+  ["/scanner", "Scanner"],
+  ["/verify", "Verify"],
+  ["/monitor", "Monitor"],
+  ["/token", "Token"],
+  ["/docs", "Docs"],
 ];
 
 const X_ICON =
@@ -79,7 +79,7 @@ function chainAttribution() {
 function navLinks(route) {
   return NAV.map(
     ([href, text]) =>
-      `<a aria-label="${text}" href="${href}"${route === href ? ' aria-current="page"' : route.startsWith(href + "/") ? ' aria-current="true"' : ""}><span aria-hidden="true"><i>${text.slice(0, 1)}</i>${text.slice(1)}</span></a>`,
+      `<a aria-label="${text}" href="${href}"${route === href ? ' aria-current="page"' : route.startsWith(href + "/") ? ' aria-current="true"' : ""}><span aria-hidden="true">${text}</span></a>`,
   ).join("");
 }
 

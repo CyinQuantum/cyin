@@ -142,8 +142,6 @@ html{scroll-behavior:smooth}
 .net-pulse[data-state=offline] i{background:#e0b56c}
 .net-pulse-block{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 @keyframes net-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent,var(--signal)) 60%,transparent)}to{box-shadow:0 0 0 8px #0000}}
-.desktop-nav a i,.mobile-links a i{font-style:normal;color:var(--muted);opacity:.75;transition:color .17s,opacity .17s}
-.desktop-nav a:is(:hover,:focus-visible,[aria-current]) i,.mobile-links a:is(:hover,:focus-visible,[aria-current]) i{color:var(--accent,var(--signal));opacity:1}
 .desktop-nav a{transition:color .17s}
 .desktop-nav a:after{background:var(--accent,var(--signal));height:2px;bottom:5px}
 @media (prefers-reduced-motion:reduce){.net-pulse[data-state=live] i{animation:none}}

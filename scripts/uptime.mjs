@@ -222,7 +222,7 @@ const lines = [
   "",
   "| Check | Result | Detail |",
   "| --- | --- | --- |",
-  ...[...failed, ...results.filter((r) => r.ok)].map((r) => `| ${r.name} | ${r.ok ? "OK" : "**FAILED**"} | ${r.detail.replace(/\|/g, "\\|")} |`),
+  ...[...failed, ...results.filter((r) => r.ok)].map((r) => `| ${r.name} | ${r.ok ? "OK" : "**FAILED**"} | ${r.detail.replace(/\\/g, "\\\\").replace(/\|/g, "\\|")} |`),
   "",
 ];
 const report = lines.join("\n");

@@ -47,7 +47,7 @@ cd {{REPO_DIR}}
 <!--endif:repo-->git checkout <span data-integrity="commit">COMMIT</span>
 npm ci
 npm run build
-curl -s {{SITE_URL}}/integrity.json | diff - dist/integrity.json && echo "Same files"</code></pre>
+curl -s <span data-integrity="origin">{{SITE_URL}}</span>/integrity.json | diff - dist/integrity.json && echo "Same files"</code></pre>
     <ul>
       <li><code>diff</code> prints nothing when every hash matches. Any line it prints names a file that differs.</li>
       <li>

@@ -95,7 +95,7 @@ for (const file of pages) {
   if (!csp) problem(file, "no Content-Security-Policy");
   else {
     const policy = unescape(csp);
-    for (const [, inline] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+    for (const [, inline] of html.matchAll(/<script>([\s\S]*?)<\/script[^>]*>/gi)) {
       const hash = createHash("sha256").update(inline).digest("base64");
       if (!policy.includes(`'sha256-${hash}'`)) problem(file, "an inline script is not allowed by the Content-Security-Policy hash");
     }
@@ -110,7 +110,9 @@ for (const file of pages) {
   }
 
   // Links and assets. Inline scripts are skipped: their strings are not links.
-  const body = html.replace(/<script(?![^>]*\ssrc=)[^>]*>[\s\S]*?<\/script>/g, "");
+  // repeat until nothing changes, so a removal cannot leave a new script tag behind
+  let body = html;
+  for (let prev; prev !== body; ) (prev = body), (body = body.replace(/<script(?![^>]*\ssrc=)[^>]*>[\s\S]*?<\/script[^>]*>/gi, ""));
   for (const [, attr, value] of body.matchAll(/\s(href|src|poster)="([^"]*)"/g)) {
     if (!value || /^(https?:|mailto:|tel:|data:|blob:|javascript:)/i.test(value) || value.startsWith("//")) continue;
     links++;

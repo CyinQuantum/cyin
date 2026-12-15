@@ -68,6 +68,8 @@
       fact("Built for", `<code>${esc(data.site || location.origin)}</code>`),
     ].join("");
     for (const el of root.querySelectorAll('[data-integrity="commit"]')) el.textContent = /^[0-9a-f]{40}$/.test(commit) ? commit : "main";
+    // without a configured domain the command names the address this page was opened from
+    for (const el of root.querySelectorAll('[data-integrity="origin"]')) if (!el.textContent.trim()) el.textContent = location.origin;
 
     const media = files.filter((f) => groupOf(f.path).media);
     if (mediaSize) mediaSize.textContent = media.length ? `(${plural(media.length, "file")}, ${size(media.reduce((n, f) => n + f.bytes, 0))})` : "";
